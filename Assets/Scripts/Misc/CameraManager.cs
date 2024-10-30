@@ -30,8 +30,8 @@ public class CameraManager : MonoBehaviour
     {
 
         Vector3 position = transform.position;
-        if (transform.position.z < 0 && _team == ChessGameManager.EChessTeam.Black ||
-           transform.position.z > 0 && _team == ChessGameManager.EChessTeam.White)
+        if ((transform.position.z < 0 && _team == ChessGameManager.EChessTeam.Black) ||
+           (transform.position.z > 0 && (_team == ChessGameManager.EChessTeam.White || _team == ChessGameManager.EChessTeam.None)))
         {
             ChangeSide();
         }

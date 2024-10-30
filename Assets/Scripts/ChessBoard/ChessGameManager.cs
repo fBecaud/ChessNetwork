@@ -124,6 +124,8 @@ public partial class ChessGameManager : MonoBehaviour
     public BoardState GetBoardState() { return boardState; }
 
     EChessTeam teamTurn;
+    EChessTeam playerTeam;
+
 
     List<uint> scores;
 
@@ -133,10 +135,11 @@ public partial class ChessGameManager : MonoBehaviour
     public delegate void ScoreUpdateEvent(uint whiteScore, uint blackScore);
     public event ScoreUpdateEvent OnScoreUpdated = null;
 
-    public void PrepareGame(bool resetScore = true)
+    public void PrepareGame(EChessTeam _playerTeam = EChessTeam.White, bool resetScore = true)
     {
         chessAI = ChessAI.Instance;
 
+        playerTeam = _playerTeam;
         // Start game
         boardState.Reset();
 
@@ -153,9 +156,13 @@ public partial class ChessGameManager : MonoBehaviour
             scores.Add(0);
             scores.Add(0);
         }
-        // remove extra piece instances if pawn promotions occured
-        teamPiecesArray[0].ClearPromotedPieces();
-        teamPiecesArray[1].ClearPromotedPieces();
+        {
+            // remove extra piece instances if pawn promotions occured
+            if (teamPiecesArray[0] != null)
+                teamPiecesArray[0].ClearPromotedPieces();
+            if (teamPiecesArray[1] != null)
+                teamPiecesArray[1].ClearPromotedPieces();
+        }
     }
 
     public void PlayTurn(Move move)
@@ -181,7 +188,7 @@ public partial class ChessGameManager : MonoBehaviour
             }
             // raise event
             if (OnPlayerTurn != null)
-                OnPlayerTurn(teamTurn == EChessTeam.White);
+                OnPlayerTurn(IsPlayerTurn());
         }
     }
 
@@ -204,7 +211,7 @@ public partial class ChessGameManager : MonoBehaviour
 
     public bool IsPlayerTurn()
     {
-        return teamTurn == EChessTeam.White;
+        return teamTurn == playerTeam;
     }
 
     public BoardSquare GetSquare(int pos)
@@ -267,7 +274,7 @@ public partial class ChessGameManager : MonoBehaviour
         CreatePieces();
 
         if (OnPlayerTurn != null)
-            OnPlayerTurn(teamTurn == EChessTeam.White);
+            OnPlayerTurn(IsPlayerTurn());
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
     }
@@ -275,7 +282,7 @@ public partial class ChessGameManager : MonoBehaviour
     void Update()
     {
         // human player always plays white
-        if (teamTurn == EChessTeam.White)
+        if (IsPlayerTurn())
             UpdatePlayerTurn();
         // AI plays black
         else if (isAIEnabled)
