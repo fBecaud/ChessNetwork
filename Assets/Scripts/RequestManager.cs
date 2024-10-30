@@ -1,38 +1,119 @@
 using System.Net.Sockets;
+using System.Text;
 using UnityEngine;
 
 public class RequestManager : MonoBehaviour
 {
-    #region Members
+#region Members
+    private const int SIGNATURE_SIZE = 2;
+    private const int LENGTH_MESSAGE_SIZE = 2;
+    private const int TYPE_SIZE = 2;
+    private const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
+    private ushort SIGNATURE = 17593;
+        
     [SerializeField]
     ChessGameManager chessGameManager;
     #endregion
     #region Enums
-
-    public enum PlayerRole
+    {
+    public enum MessageType:ushort
+        Connection,
+        Surrender,
+        Play,
+    }
+    
+    public enum PlayerType:ushort
     {
         White,
         Black,
-        Spectator
+        Spectator,
     }
 
-    #endregion
-    
-    #region structs
-    
-        public struct Player
+    public struct Player
+    {
+        public Socket Socket;
+        public PlayerType PlayerType;
+        public string IP;
+
+        Player(PlayerType _playerType, Socket _socket)
         {
-            public Socket playerSocket;
-            public PlayerRole playerRole;
+            Socket = _socket;
+            PlayerType = _playerType;
+            IP = _socket.LocalEndPoint.ToString();
         }
+    }
+
+    private Player? white;
+    private Player? black;
+    private List<Player> spectators;
     
-    #endregion
-    
-    // Start is called before the first frame update
+    private ServerNetwork serverNetwork = new();
+
     void Start()
     {
         
     }
+
+    public void AddPlayer(Socket _socket)
+    {
+        
+    }
+    
+    
+    public void ReceiveMessage()
+    {
+        
+    }
+    
+    private string ReadMessage(ref MessageType _messageType)
+    {
+        byte[] signatureBytes = new byte[SIGNATURE_SIZE];
+        byte[] messageTypeBytes = new byte[TYPE_SIZE];
+        byte[] messageSizeBytes = new byte[LENGTH_MESSAGE_SIZE];
+                
+                
+        serverNetwork.ReceiveMessage(signatureBytes);
+        ushort signature = BitConverter.ToUInt16(signatureBytes,0);
+
+        if (signature != SIGNATURE)
+        {
+            serverNetwork.Disconnect();
+            return "";
+        }
+                
+        serverNetwork.ReceiveMessage(messageTypeBytes);
+        _messageType = (MessageType)BitConverter.ToUInt16(messageTypeBytes,0);
+                
+        serverNetwork.ReceiveMessage(messageSizeBytes);
+        ushort messageSize = BitConverter.ToUInt16(messageSizeBytes,0);
+                
+        byte[] dataBytes = new byte[messageSize];
+        serverNetwork.ReceiveMessage(dataBytes);
+        string message = Encoding.ASCII.GetString(dataBytes, 0, messageSize);
+
+        return message;
+    }
+    public void SendMessage(MessageType _messageType ,string _message)
+    {
+        if (_message.Length > MAX_DATA_SIZE)
+        {
+            Console.WriteLine("error : data to big");
+        }
+            
+        byte[] signature = BitConverter.GetBytes(SIGNATURE);
+        byte[] messageType = BitConverter.GetBytes((ushort)_messageType);
+        byte[] data = Encoding.ASCII.GetBytes(_message);
+        byte[] messageSize = BitConverter.GetBytes((ushort)data.Length);
+        byte[] finalPackage = 
+            signature
+                .Concat(messageType)
+                .Concat(messageSize)
+                .Concat(data)
+                .ToArray();
+        
+        serverNetwork.SendMessage(finalPackage);
+    }
+    
 
     // Update is called once per frame
     void Update()
