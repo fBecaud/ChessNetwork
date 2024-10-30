@@ -1,3 +1,4 @@
+using System;
 using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
@@ -15,8 +16,8 @@ public class RequestManager : MonoBehaviour
     ChessGameManager chessGameManager;
     #endregion
     #region Enums
-    {
     public enum MessageType:ushort
+    {
         Connection,
         Surrender,
         Play,
@@ -45,7 +46,7 @@ public class RequestManager : MonoBehaviour
 
     private Player? white;
     private Player? black;
-    private List<Player> spectators;
+    private System.Collections.Generic.List<Player> spectators;
     
     private ServerNetwork serverNetwork = new();
 
