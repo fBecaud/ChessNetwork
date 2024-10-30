@@ -4,7 +4,7 @@
  * Simple static camera
  */
 
-public class CameraLookAt : MonoBehaviour
+public class CameraManager : MonoBehaviour
 {
     [SerializeField]
     private Transform lookAt = null;

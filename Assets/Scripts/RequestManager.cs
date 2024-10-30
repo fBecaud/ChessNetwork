@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
+using UnityEngine.Scripting.APIUpdating;
 using Random = UnityEngine.Random;
 
 public class RequestManager : MonoBehaviour
@@ -14,9 +16,11 @@ public class RequestManager : MonoBehaviour
     private const int TYPE_SIZE = 2;
     private const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
     private const ushort SIGNATURE = 17593;
-    
+
     [SerializeField]
     ChessGameManager chessGameManager;
+    [SerializeField]
+    CameraManager cameraManager;
     #endregion
 
     #region Enums
@@ -35,7 +39,7 @@ public class RequestManager : MonoBehaviour
         Undefined
     }
     #endregion
-    
+
     public struct Player
     {
         public Socket Socket;
@@ -55,38 +59,41 @@ public class RequestManager : MonoBehaviour
     private Player white;
     private Player black;
     private List<Player> spectators;
-    
+
     private ServerNetwork serverNetwork = new();
 
     void Start()
     {
-
+        if (!chessGameManager)
+            chessGameManager = FindObjectOfType<ChessGameManager>();
+        if (!cameraManager)
+            cameraManager = FindObjectOfType<CameraManager>();
     }
 
     public void AddPlayer(Socket _socket, bool _isSpectating)
     {
         Player newPlayer;
-        
+
         if (_isSpectating /*|| game.isStarted */)
         {
             newPlayer = new Player(PlayerType.Spectator, _socket);
             spectators.Add(newPlayer);
             return;
         }
-        
+
         newPlayer = new Player(PlayerType.Undefined, _socket);
         pendingPlayer.Add(newPlayer);
 
         if (pendingPlayer.Count == 2)
             StartGame();
     }
-    
+
     public void ReceiveMessage()
     {
         MessageType messageType = MessageType.Play;
         ReadMessage(ref messageType);
-    } 
-    
+    }
+
     private byte[] ReadMessage(ref MessageType _messageType)
     {
         byte[] signatureBytes = new byte[SIGNATURE_SIZE];
@@ -114,8 +121,8 @@ public class RequestManager : MonoBehaviour
 
         return dataBytes;
     }
-    
-    public void SendMessage(MessageType _messageType ,string _message, Player _player)
+
+    public void SendMessage(MessageType _messageType, string _message, Player _player)
     {
         if (_message.Length > MAX_DATA_SIZE)
         {
@@ -135,20 +142,21 @@ public class RequestManager : MonoBehaviour
 
         serverNetwork.SendMessage(finalPackage);
     }
-    
+
     private void StartGame()
     {
         int rand = Random.Range(0, 1);
-        
+
         white = pendingPlayer[rand];
         white.PlayerType = PlayerType.White;
-            
+
         black = pendingPlayer[rand - 1];
         black.PlayerType = PlayerType.Black;
-        
+
         pendingPlayer.Clear();
-        
-        //Game.Start()
+
+        //Client Output
+        StartGameplay(pendingPlayer[0/* host */].PlayerType);
     }
 
     // Update is called once per frame
@@ -156,7 +164,18 @@ public class RequestManager : MonoBehaviour
     {
 
     }
+
     #region Game logic
+    void StartGameplay(PlayerType _pType)
+    {
+        ChessGameManager.EChessTeam _team = ChessGameManager.EChessTeam.None;
+        chessGameManager.PrepareGame(false);
+        //If spectator asks to play, nothing happens
+        if (_pType == PlayerType.Spectator || _pType == PlayerType.White)
+            cameraManager.SetPOV(ChessGameManager.EChessTeam.White);
+        else if (_pType == PlayerType.Black)
+            cameraManager.SetPOV(ChessGameManager.EChessTeam.Black);
+    }
     bool PlayMove(byte[] _move, PlayerType _pType)
     {
         ChessGameManager.EChessTeam _team = ChessGameManager.EChessTeam.None;
@@ -177,6 +196,17 @@ public class RequestManager : MonoBehaviour
             return false;
         chessGameManager.PlayTurn(move);
         return true;
+    }
+    void PlayPreviousMoves(byte[] _moves, PlayerType _pType)
+    {
+        for (int i = 0; i < _moves.Length; i += 2)
+        {
+
+            ChessGameManager.Move move;
+            move.from = _moves[i];
+            move.to = _moves[i + 1];
+            chessGameManager.PlayTurn(move);
+        }
     }
     bool Surrender(PlayerType _pType)
     {
@@ -207,6 +237,8 @@ public class RequestManager : MonoBehaviour
         }
         return success;
     }
+
+
     #endregion
 
 

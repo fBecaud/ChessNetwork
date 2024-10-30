@@ -153,6 +153,9 @@ public partial class ChessGameManager : MonoBehaviour
             scores.Add(0);
             scores.Add(0);
         }
+        // remove extra piece instances if pawn promotions occured
+        teamPiecesArray[0].ClearPromotedPieces();
+        teamPiecesArray[1].ClearPromotedPieces();
     }
 
     public void PlayTurn(Move move)
@@ -187,11 +190,6 @@ public partial class ChessGameManager : MonoBehaviour
         scores[(int)_winner]++;
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
-
-        PrepareGame(false);
-        // remove extra piece instances if pawn promotions occured
-        teamPiecesArray[0].ClearPromotedPieces();
-        teamPiecesArray[1].ClearPromotedPieces();
     }
 
     // used to instantiate newly promoted queen
