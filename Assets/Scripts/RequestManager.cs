@@ -2,11 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
-using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using UnityEngine;
-using UnityEngine.Scripting.APIUpdating;
+using static RequestManager;
 using Random = UnityEngine.Random;
 
 public class RequestManager : MonoBehaviour
@@ -170,11 +169,13 @@ public class RequestManager : MonoBehaviour
         pendingPlayer.Clear();
 
         //Client Output
-        StartGameplay(pendingPlayer[0/* host */].PlayerType);
+        //TODO: Send Message to update Team
+        //TODO: Send Message to start Game
+        StartGameplay();
     }
 
-    #region Game logic
-    void StartGameplay(PlayerType _pType)
+
+    private void SetTeam(PlayerType _pType)
     {
         ChessGameManager.EChessTeam team = ChessGameManager.EChessTeam.None;
 
@@ -182,8 +183,15 @@ public class RequestManager : MonoBehaviour
             team = ChessGameManager.EChessTeam.White;
         else if (_pType == PlayerType.Black)
             team = ChessGameManager.EChessTeam.Black;
-        chessGameManager.PrepareGame(team, false);
-        cameraManager.SetPOV(team);
+        chessGameManager.SetTeam(team);
+    }
+
+    #region Game logic
+    void StartGameplay()
+    {
+
+        chessGameManager.PrepareGame(false);
+        cameraManager.SetPOV(chessGameManager.GetTeam());
     }
     bool PlayMove(byte[] _move, PlayerType _pType)
     {
@@ -201,7 +209,7 @@ public class RequestManager : MonoBehaviour
         move.from = _move[0];
         move.to = _move[1];
         //Test Licicity of a move
-        if (chessGameManager.GetBoardState().IsValidMove(_team, move))
+        if (!chessGameManager.GetBoardState().IsValidMove(_team, move))
             return false;
         chessGameManager.PlayTurn(move);
         return true;
@@ -245,6 +253,12 @@ public class RequestManager : MonoBehaviour
                 break;
         }
         return success;
+    }
+    public void RequestMove(ChessGameManager.Move _move)
+    {
+        byte[] data = new byte[2];
+        data = BitConverter.GetBytes((ushort)_move.from);
+        //SendMessage(MessageType.Play, data, player);
     }
 
 

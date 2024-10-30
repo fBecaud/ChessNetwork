@@ -124,7 +124,7 @@ public partial class ChessGameManager : MonoBehaviour
     public BoardState GetBoardState() { return boardState; }
 
     EChessTeam teamTurn;
-    EChessTeam playerTeam;
+    EChessTeam playerTeam = EChessTeam.None;
 
 
     List<uint> scores;
@@ -135,11 +135,17 @@ public partial class ChessGameManager : MonoBehaviour
     public delegate void ScoreUpdateEvent(uint whiteScore, uint blackScore);
     public event ScoreUpdateEvent OnScoreUpdated = null;
 
-    public void PrepareGame(EChessTeam _playerTeam = EChessTeam.White, bool resetScore = true)
+    public void SetTeam(EChessTeam _playerTeam = EChessTeam.White)
+    {
+        playerTeam = _playerTeam;
+    }
+    public EChessTeam GetTeam()
+    {
+        return playerTeam;
+    }
+    public void PrepareGame(bool resetScore = true)
     {
         chessAI = ChessAI.Instance;
-
-        playerTeam = _playerTeam;
         // Start game
         boardState.Reset();
 
