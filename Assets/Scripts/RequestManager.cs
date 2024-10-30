@@ -1,11 +1,12 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Net.Sockets;
 using UnityEngine;
 
-public class NewBehaviourScript : MonoBehaviour
+public class RequestManager : MonoBehaviour
 {
+    #region Members
+    [SerializeField]
+    ChessGameManager chessGameManager;
+    #endregion
     #region Enums
 
     public enum PlayerRole
@@ -38,4 +39,18 @@ public class NewBehaviourScript : MonoBehaviour
     {
         
     }
+
+    bool PlayMove(byte[] _move, ChessGameManager.EChessTeam _team) 
+    {
+        ChessGameManager.Move move;
+        move.from = _move[0];
+        move.to = _move[1]; 
+        if(chessGameManager.GetBoardState().IsValidMove(_team, move))
+            return false;
+        chessGameManager.PlayTurn(move);
+        return true;
+    }
+
+
+
 }
