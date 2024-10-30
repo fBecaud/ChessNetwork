@@ -3,17 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class RequestManager : MonoBehaviour
 {
 #region Members
-    private const int SIGNATURE_SIZE = 2;
+    public const int SIGNATURE_SIZE = 2;
+    public const ushort SIGNATURE = 17593;
     private const int LENGTH_MESSAGE_SIZE = 2;
     private const int TYPE_SIZE = 2;
     private const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
-    private const ushort SIGNATURE = 17593;
     
     [SerializeField]
     ChessGameManager chessGameManager;
@@ -50,67 +51,83 @@ public class RequestManager : MonoBehaviour
         }
     }
 
+    #region Threads members
+    
+    private static readonly Mutex pendingReceivesMutex = new Mutex();
+    private readonly List<Player> pendingReceives = new();
+
+    public void AddPendingReceive(Player _player)
+    {
+        pendingReceivesMutex.WaitOne();
+        pendingReceives.Add(_player);
+        pendingReceivesMutex.ReleaseMutex();
+    }
+    
+    private static readonly Mutex pendingSocketsMutex = new Mutex();
+    private readonly List<Socket> pendingSockets = new();
+    
+    public void AddPendingSocket(Socket _socket)
+    {
+        pendingSocketsMutex.WaitOne();
+        pendingSockets.Add(_socket);
+        pendingSocketsMutex.ReleaseMutex();
+    }
+    
+    #endregion
+    
     private List<Player> pendingPlayer;
 
     private Player white;
     private Player black;
     private List<Player> spectators;
     
-    private ServerNetwork serverNetwork = new();
+    private ServerNetwork serverNetwork;
 
     void Start()
     {
-        
+        serverNetwork = new ServerNetwork(this);
     }
 
-    public void AddPlayer(Socket _socket, bool _isSpectating)
+    public void AddPlayer(Socket _socket)
     {
         Player newPlayer;
         
-        if (_isSpectating /*|| game.isStarted */)
-        {
+        // if (_game.isStarted)
+        /* {
             newPlayer = new Player(PlayerType.Spectator, _socket);
             spectators.Add(newPlayer);
+            pendingPlayer.Add(newPlayer);
             return;
-        }
+        } */
         
         newPlayer = new Player(PlayerType.Undefined, _socket);
         pendingPlayer.Add(newPlayer);
+        
+        
 
         if (pendingPlayer.Count == 2)
             StartGame();
     }
     
-    public void ReceiveMessage()
+    public void ReceiveMessage(Player _player)
     {
         MessageType messageType = MessageType.Play;
-        ReadMessage(ref messageType);
+        ReadMessage(ref messageType, _player);
     } 
     
-    private byte[] ReadMessage(ref MessageType _messageType)
+    private byte[] ReadMessage(ref MessageType _messageType, Player _player)
     {
-        byte[] signatureBytes = new byte[SIGNATURE_SIZE];
         byte[] messageTypeBytes = new byte[TYPE_SIZE];
         byte[] messageSizeBytes = new byte[LENGTH_MESSAGE_SIZE];
                 
-                
-        serverNetwork.ReceiveMessage(signatureBytes);
-        ushort signature = BitConverter.ToUInt16(signatureBytes,0);
-
-        if (signature != SIGNATURE)
-        {
-            serverNetwork.Disconnect();
-            return null;
-        }
-                
-        serverNetwork.ReceiveMessage(messageTypeBytes);
+        Network.ReceiveMessage(messageTypeBytes, _player.Socket);
         _messageType = (MessageType)BitConverter.ToUInt16(messageTypeBytes,0);
                 
-        serverNetwork.ReceiveMessage(messageSizeBytes);
+        Network.ReceiveMessage(messageSizeBytes, _player.Socket);
         ushort messageSize = BitConverter.ToUInt16(messageSizeBytes,0);
                 
         byte[] dataBytes = new byte[messageSize];
-        serverNetwork.ReceiveMessage(dataBytes);
+        Network.ReceiveMessage(dataBytes, _player.Socket);
 
         return dataBytes;
     }
@@ -133,7 +150,7 @@ public class RequestManager : MonoBehaviour
                 .Concat(data)
                 .ToArray();
         
-        serverNetwork.SendMessage(finalPackage);
+        Network.SendMessage(finalPackage, _player.Socket);
     }
     
     private void StartGame()
@@ -146,15 +163,9 @@ public class RequestManager : MonoBehaviour
         black = pendingPlayer[rand - 1];
         black.PlayerType = PlayerType.Black;
         
-        pendingPlayer.Clear();
+        //pendingPlayer.Clear();
         
         //Game.Start()
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     bool PlayMove(byte[] _move, ChessGameManager.EChessTeam _team) 
@@ -167,7 +178,33 @@ public class RequestManager : MonoBehaviour
         chessGameManager.PlayTurn(move);
         return true;
     }
+    
+    // Update is called once per frame
+    void Update()
+    {
+        
+        pendingReceivesMutex.WaitOne();
 
+        foreach (var player in pendingReceives)
+        {
+            ReceiveMessage(player);
+        }
+        
+        pendingReceives.Clear();
+        
+        pendingReceivesMutex.ReleaseMutex();
+        
+        
+        pendingSocketsMutex.WaitOne();
 
+        foreach (var socket in pendingSockets)
+        {
+            AddPlayer(socket);
+        }
+        
+        pendingSockets.Clear();
+        
+        pendingSocketsMutex.ReleaseMutex();
+    }
 
 }

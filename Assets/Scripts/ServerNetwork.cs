@@ -2,19 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
+using System.Threading;
 using UnityEngine;
 
-public class ServerNetwork : MonoBehaviour
+public class ServerNetwork : Network
 {
-    
-        
         private Socket socket;
         private int port = 11000;
         private IPEndPoint localEP;
-        private List<Socket> clientSockets = new List<Socket>();
+        private RequestManager requestManager;
 
-        public ServerNetwork()
+        private Thread acceptThread;
+
+        public ServerNetwork( RequestManager _requestManager )
         {
+            requestManager = _requestManager;
+            
             // Getting host name 
             string host = Dns.GetHostName(); 
       
@@ -32,74 +35,43 @@ public class ServerNetwork : MonoBehaviour
             socket.Bind(localEP);
             socket.Listen(10);
 
+            acceptThread = new Thread(ThreadBody);
+        }
+
+
+        private void ThreadBody()
+        {
+            while (Thread.CurrentThread.IsAlive)
+            {
+                AcceptConnection();
+            }
+        }
+
+        private void AcceptConnection()
+        {
             try
             {
                 Console.WriteLine("Waiting for a connection...");
                 // blocking instruction
-                clientSockets.Add(socket.Accept());
+                requestManager.AddPendingSocket(socket.Accept());
 
                 Console.WriteLine("Accepted Client !");
             }
             catch(Exception e)
             {
                 Console.WriteLine("error " + e.ToString());
-                Disconnect();
-            }
-        }
-
-        public void Disconnect()
-        {
-            if (clientSockets.Count != 0)
-            {
-                // shutdown client socket
-                try
-                {
-                    clientSockets[0].Shutdown(SocketShutdown.Both);
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine("error " + e.ToString());
-                }
-                finally
-                {
-                    clientSockets[0].Close();
-                }
-            }
-
-            if (socket != null)
-            {
-                // server socket : no shutdown necessary
-                socket.Close();
-            }
-        }
-
-        public void SendMessage(byte[] request)
-        {
-            try
-            {
-                clientSockets[0].Send(request);
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("error sending message : " + e.ToString());
-            }
-        }
-        public void ReceiveMessage(byte[] content)
-        {
-            try
-            {
-                clientSockets[0].Receive(content);
-                
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("error receiving message : " + e.ToString());
+                Disconnect(socket);
             }
         }
         
-        public void Update()
+        public void StopThread()
         {
-            
+            if(acceptThread.IsAlive)
+                acceptThread.Abort();
         }
-    
+
+        private void OnDestroy()
+        {
+            StopThread();
+        }
 }

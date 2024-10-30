@@ -10,33 +10,53 @@ public class Network : MonoBehaviour
     protected int port = 11000;
     protected IPEndPoint serverEP;
 
-    protected virtual void CreateSocket(string IP){}
+    public static void Disconnect(Socket _socket)
+        {
+            if (_socket != null)
+            {
+                // shutdown client socket
+                try
+                {
+                    _socket.Shutdown(SocketShutdown.Both);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine("error " + e.ToString());
+                }
+                finally
+                {
+                    _socket.Close();
+                }
+            }
+
+            if (_socket != null)
+            {
+                // server socket : no shutdown necessary
+                _socket.Close();
+            }
+        }
     
-    public void SendMessage(string _message, Socket _socket)
+    public static void SendMessage(byte[] request, Socket _socket)
     {
-        byte[] msg = Encoding.ASCII.GetBytes(_message);
         try
         {
-            _socket.Send(msg);
+            _socket.Send(request);
         }
-        catch(Exception e)
+        catch (Exception e)
         {
             Console.WriteLine("error sending message : " + e.ToString());
         }
     }
-
-    public string ReceiveMessage(Socket _socket)
+    public static void ReceiveMessage(byte[] content, Socket _socket)
     {
         try
         {
-            byte[] messageReceived = new byte[1024];
-            int nbBytes = _socket.Receive(messageReceived);
-            return Encoding.ASCII.GetString(messageReceived, 0, nbBytes);
+            _socket.Receive(content);
+            
         }
-        catch(Exception e)
+        catch (Exception e)
         {
             Console.WriteLine("error receiving message : " + e.ToString());
         }
-        return String.Empty;
     }
 }
