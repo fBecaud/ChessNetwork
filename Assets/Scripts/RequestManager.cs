@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
@@ -7,14 +6,20 @@ using System.Text;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class RequestManger : MonoBehaviour
+public class RequestManager : MonoBehaviour
 {
+#region Members
     private const int SIGNATURE_SIZE = 2;
     private const int LENGTH_MESSAGE_SIZE = 2;
     private const int TYPE_SIZE = 2;
     private const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
     private const ushort SIGNATURE = 17593;
     
+    [SerializeField]
+    ChessGameManager chessGameManager;
+    #endregion
+    
+    #region Enums
     public enum MessageType:ushort
     {
         Connection,
@@ -29,7 +34,8 @@ public class RequestManger : MonoBehaviour
         Spectator,
         Undefined
     }
-
+    #endregion
+    
     public struct Player
     {
         public Socket Socket;
@@ -150,4 +156,18 @@ public class RequestManger : MonoBehaviour
     {
         
     }
+
+    bool PlayMove(byte[] _move, ChessGameManager.EChessTeam _team) 
+    {
+        ChessGameManager.Move move;
+        move.from = _move[0];
+        move.to = _move[1]; 
+        if(chessGameManager.GetBoardState().IsValidMove(_team, move))
+            return false;
+        chessGameManager.PlayTurn(move);
+        return true;
+    }
+
+
+
 }
