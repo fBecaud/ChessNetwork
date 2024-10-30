@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class RequestManger : MonoBehaviour
 {
@@ -12,8 +13,8 @@ public class RequestManger : MonoBehaviour
     private const int LENGTH_MESSAGE_SIZE = 2;
     private const int TYPE_SIZE = 2;
     private const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
-    private ushort SIGNATURE = 17593;
-        
+    private const ushort SIGNATURE = 17593;
+    
     public enum MessageType:ushort
     {
         Connection,
@@ -26,6 +27,7 @@ public class RequestManger : MonoBehaviour
         White,
         Black,
         Spectator,
+        Undefined
     }
 
     public struct Player
@@ -34,7 +36,7 @@ public class RequestManger : MonoBehaviour
         public PlayerType PlayerType;
         public string IP;
 
-        Player(PlayerType _playerType, Socket _socket)
+        public Player(PlayerType _playerType, Socket _socket)
         {
             Socket = _socket;
             PlayerType = _playerType;
@@ -42,8 +44,10 @@ public class RequestManger : MonoBehaviour
         }
     }
 
-    private Player? white;
-    private Player? black;
+    private List<Player> pendingPlayer;
+
+    private Player white;
+    private Player black;
     private List<Player> spectators;
     
     private ServerNetwork serverNetwork = new();
@@ -53,18 +57,31 @@ public class RequestManger : MonoBehaviour
         
     }
 
-    public void AddPlayer(Socket _socket)
+    public void AddPlayer(Socket _socket, bool _isSpectating)
     {
+        Player newPlayer;
         
+        if (_isSpectating /*|| game.isStarted */)
+        {
+            newPlayer = new Player(PlayerType.Spectator, _socket);
+            spectators.Add(newPlayer);
+            return;
+        }
+        
+        newPlayer = new Player(PlayerType.Undefined, _socket);
+        pendingPlayer.Add(newPlayer);
+
+        if (pendingPlayer.Count == 2)
+            StartGame();
     }
-    
     
     public void ReceiveMessage()
     {
-        
-    }
+        MessageType messageType = MessageType.Play;
+        ReadMessage(ref messageType);
+    } 
     
-    private string ReadMessage(ref MessageType _messageType)
+    private byte[] ReadMessage(ref MessageType _messageType)
     {
         byte[] signatureBytes = new byte[SIGNATURE_SIZE];
         byte[] messageTypeBytes = new byte[TYPE_SIZE];
@@ -77,7 +94,7 @@ public class RequestManger : MonoBehaviour
         if (signature != SIGNATURE)
         {
             serverNetwork.Disconnect();
-            return "";
+            return null;
         }
                 
         serverNetwork.ReceiveMessage(messageTypeBytes);
@@ -88,11 +105,11 @@ public class RequestManger : MonoBehaviour
                 
         byte[] dataBytes = new byte[messageSize];
         serverNetwork.ReceiveMessage(dataBytes);
-        string message = Encoding.ASCII.GetString(dataBytes, 0, messageSize);
 
-        return message;
+        return dataBytes;
     }
-    public void SendMessage(MessageType _messageType ,string _message)
+    
+    public void SendMessage(MessageType _messageType ,string _message, Player _player)
     {
         if (_message.Length > MAX_DATA_SIZE)
         {
@@ -113,6 +130,20 @@ public class RequestManger : MonoBehaviour
         serverNetwork.SendMessage(finalPackage);
     }
     
+    private void StartGame()
+    {
+        int rand = Random.Range(0, 1);
+        
+        white = pendingPlayer[rand];
+        white.PlayerType = PlayerType.White;
+            
+        black = pendingPlayer[rand - 1];
+        black.PlayerType = PlayerType.Black;
+        
+        pendingPlayer.Clear();
+        
+        //Game.Start()
+    }
 
     // Update is called once per frame
     void Update()
