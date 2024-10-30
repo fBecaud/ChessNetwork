@@ -14,7 +14,8 @@ public partial class ChessGameManager : MonoBehaviour
 
     #region Singleton
     static ChessGameManager instance = null;
-    public static ChessGameManager Instance {
+    public static ChessGameManager Instance
+    {
         get
         {
             if (instance == null)
@@ -169,14 +170,7 @@ public partial class ChessGameManager : MonoBehaviour
             if (boardState.DoesTeamLose(otherTeam))
             {
                 // increase score and reset board
-                scores[(int)teamTurn]++;
-                if (OnScoreUpdated != null)
-                    OnScoreUpdated(scores[0], scores[1]);
-
-                PrepareGame(false);
-                // remove extra piece instances if pawn promotions occured
-                teamPiecesArray[0].ClearPromotedPieces();
-                teamPiecesArray[1].ClearPromotedPieces();
+                EndGame(teamTurn);
             }
             else
             {
@@ -186,6 +180,18 @@ public partial class ChessGameManager : MonoBehaviour
             if (OnPlayerTurn != null)
                 OnPlayerTurn(teamTurn == EChessTeam.White);
         }
+    }
+
+    public void EndGame(EChessTeam _winner)
+    {
+        scores[(int)_winner]++;
+        if (OnScoreUpdated != null)
+            OnScoreUpdated(scores[0], scores[1]);
+
+        PrepareGame(false);
+        // remove extra piece instances if pawn promotions occured
+        teamPiecesArray[0].ClearPromotedPieces();
+        teamPiecesArray[1].ClearPromotedPieces();
     }
 
     // used to instantiate newly promoted queen
