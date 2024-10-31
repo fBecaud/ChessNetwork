@@ -35,6 +35,7 @@ public partial class ChessGameManager : MonoBehaviour
     private int pieceLayerMask;
     private int boardLayerMask;
 
+    public List<Move> moves = new List<Move>();
     #region Enums
     public enum EPieceType : uint
     {
@@ -146,6 +147,7 @@ public partial class ChessGameManager : MonoBehaviour
     }
     public void PrepareGame(bool resetScore = true)
     {
+        moves.Clear();
         chessAI = ChessAI.Instance;
         // Start game
         boardState.Reset();
@@ -176,6 +178,7 @@ public partial class ChessGameManager : MonoBehaviour
     {
         if (boardState.IsValidMove(teamTurn, move))
         {
+            moves.Add(move);
             BoardState.EMoveResult result = boardState.PlayUnsafeMove(move);
             if (result == BoardState.EMoveResult.Promotion)
             {
