@@ -33,6 +33,8 @@ public class ClientRequestManager : RequestManager
         pendingSocketMutex.ReleaseMutex();
     }
 
+    private ReceiveWrapper serverWrapper;
+
     #endregion
 
     #endregion
@@ -62,14 +64,14 @@ public class ClientRequestManager : RequestManager
 
         if (pendingSocket != null)
         {
-            AddServer(pendingSocket);
+            AddClient(pendingSocket);
             pendingSocket = null;
         }
 
         pendingSocketMutex.ReleaseMutex();
     }
 
-    public void AddServer(Socket _socket)
+    public override void AddClient(Socket _socket)
     {
         Client newPlayer;
 
@@ -83,6 +85,8 @@ public class ClientRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         server = newPlayer;
+        serverWrapper = new ReceiveWrapper(this, newPlayer);
+
     }
     #endregion
     #region Message Handler

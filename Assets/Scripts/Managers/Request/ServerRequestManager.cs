@@ -43,6 +43,8 @@ public class ServerRequestManager : RequestManager
         pendingSockets.Add(_socket);
         pendingSocketsMutex.ReleaseMutex();
     }
+    
+    private List<ReceiveWrapper> clientsWrapper = new();
 
     #endregion
 
@@ -76,7 +78,7 @@ public class ServerRequestManager : RequestManager
 
         foreach (var socket in pendingSockets)
         {
-            AddPlayer(socket);
+            AddClient(socket);
         }
 
         pendingSockets.Clear();
@@ -84,7 +86,7 @@ public class ServerRequestManager : RequestManager
         pendingSocketsMutex.ReleaseMutex();
     }
     #endregion
-    public void AddPlayer(Socket _socket)
+    public override void AddClient(Socket _socket)
     {
         Client newPlayer;
 
@@ -98,9 +100,8 @@ public class ServerRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         pendingClients.Add(newPlayer);
-
-        if (pendingClients.Count == 2)
-            StartGame();
+        clientsWrapper.Add(new ReceiveWrapper(this, newPlayer));
+        
     }
     //Start Game server side
     protected void StartGame()

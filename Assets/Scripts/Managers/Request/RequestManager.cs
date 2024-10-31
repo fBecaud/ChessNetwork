@@ -64,9 +64,13 @@ public abstract class RequestManager : MonoBehaviour
     }
     protected virtual void Start()
     {
+        if (!chessGameManager) return;
+        
         if (!chessGameManager.requestManager)
             chessGameManager.requestManager = this;
     }
+    
+    public virtual void AddClient(Socket _socket) { }
     public virtual void AddPendingReceive(Client _player) { }
 
     public void ReceiveMessage(Client _client)
