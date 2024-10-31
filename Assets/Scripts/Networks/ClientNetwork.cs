@@ -21,9 +21,6 @@ public class ClientNetwork : Network
 
     public void Connect(string IP)
     {
-        // Getting host name 
-        string host = Dns.GetHostName(); 
-      
         // Getting ip address using host name 
         IPHostEntry ip = Dns.GetHostEntry(IP); 
         Console.WriteLine(ip.AddressList[0].ToString()); 
