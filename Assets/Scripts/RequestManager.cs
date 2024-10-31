@@ -82,7 +82,7 @@ public class RequestManager : MonoBehaviour
 
     private List<Player> pendingPlayer;
 
-    private Player white;
+    private Player white;  
     private Player black;
     private List<Player> spectators;
 
@@ -90,7 +90,7 @@ public class RequestManager : MonoBehaviour
 
     void Start()
     {
-        serverNetwork = new ServerNetwork(this);
+        serverNetwork = new ServerNetwork();
     }
 
     public void AddPlayer(Socket _socket)
