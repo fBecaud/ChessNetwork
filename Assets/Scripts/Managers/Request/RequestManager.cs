@@ -58,12 +58,18 @@ public abstract class RequestManager : MonoBehaviour
             IP = _socket.LocalEndPoint.ToString();
         }
     }
+    protected virtual void Start()
+    {
+        if (!chessGameManager.requestManager)
+            chessGameManager.requestManager = this;
+    }
     public virtual void AddPendingReceive(Client _player) { }
 
     public void ReceiveMessage(Client _client)
     {
         MessageType messageType = MessageType.Play;
-        ReadMessage(ref messageType, _client);
+        byte[] data = ReadMessage(ref messageType, _client);
+        ProcessRequest(messageType, data, _client.PlayerType);
     }
 
     protected virtual byte[] ReadMessage(ref MessageType _messageType, Client _client)
@@ -138,7 +144,6 @@ public abstract class RequestManager : MonoBehaviour
     //Start Game client side
     protected void StartGameplay()
     {
-
         chessGameManager.PrepareGame(false);
         cameraManager.SetPOV(chessGameManager.GetTeam());
     }

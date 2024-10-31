@@ -24,6 +24,7 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
     #endregion
+    public RequestManager requestManager;
 
     [SerializeField]
     private bool isAIEnabled = true;
@@ -421,6 +422,9 @@ public partial class ChessGameManager : MonoBehaviour
                 Move move = new Move();
                 move.from = startPos;
                 move.to = destPos;
+
+                //Here we send the request to network
+                requestManager.RequestMove(move);
 
                 PlayTurn(move);
 

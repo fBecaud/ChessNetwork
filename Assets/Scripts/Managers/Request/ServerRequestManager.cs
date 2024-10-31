@@ -44,8 +44,9 @@ public class ServerRequestManager : RequestManager
 
     #region Monobehaviours
 
-    void Start()
+    protected override void Start()
     {
+        base.Start();
     }
 
 
