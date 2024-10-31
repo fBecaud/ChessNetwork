@@ -4,37 +4,43 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
-public class ReceiveWrapper : MonoBehaviour
+public class ReceiveWrapper
 {
     private readonly RequestManager requestManager;
-    private readonly RequestManager.Client player;
+    private readonly RequestManager.Client client;
     private readonly Thread thread;
 
-    ReceiveWrapper(RequestManager _requestManager, RequestManager.Client _player)
+    public ReceiveWrapper(RequestManager _requestManager, RequestManager.Client _client)
     {
         requestManager = _requestManager;
-        player = _player;
+        client = _client;
         
         thread = new Thread(ThreadBody);
-        thread.Start();
+        StartThread();
+    }
+
+    public void StartThread()
+    {
+        if(!thread.IsAlive)
+            thread.Start();
     }
 
     private void ThreadBody()
     {
-        while (Thread.CurrentThread.IsAlive)
+        while (Thread.CurrentThread.IsAlive && client.Socket.Connected)
         {
             byte[] signatureBytes = new byte[RequestManager.SIGNATURE_SIZE];
             
-            Network.ReceiveMessage(signatureBytes, player.Socket);
+            Network.ReceiveMessage(signatureBytes, client.Socket);
             ushort signature = BitConverter.ToUInt16(signatureBytes,0);
 
             if (signature != RequestManager.SIGNATURE)
             {
-                Network.Disconnect(player.Socket);
+                Network.Disconnect(client.Socket);
                 return;
             }
             
-            requestManager.AddPendingReceive(player);
+            requestManager.AddPendingReceive(client);
         }
     }
 
