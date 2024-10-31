@@ -21,9 +21,6 @@ public class ClientNetwork : Network
 
     public void Connect(string IP)
     {
-        // Getting host name 
-        string host = Dns.GetHostName(); 
-      
         // Getting ip address using host name 
         IPHostEntry ip = Dns.GetHostEntry(IP); 
         Console.WriteLine(ip.AddressList[1].ToString()); 
@@ -47,8 +44,8 @@ public class ClientNetwork : Network
         {
             Debug.Log("Try to connect to server at " );
             socket.Connect(serverEP);
-            requestManager.AddPendingSocket(socket.Accept());
             Debug.Log("Connected to server at " );
+            requestManager.AddPendingSocket(socket.Accept());
         }
         catch(Exception e)
         {
