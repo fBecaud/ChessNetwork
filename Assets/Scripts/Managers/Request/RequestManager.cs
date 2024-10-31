@@ -19,8 +19,10 @@ public abstract class RequestManager : MonoBehaviour
     private const int TYPE_SIZE = 2;
     protected const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
 
+    protected bool IsGameStarted = false;
+
     [SerializeField]
-    ChessGameManager chessGameManager;
+    protected ChessGameManager chessGameManager;
     [SerializeField]
     CameraManager cameraManager;
 
@@ -32,8 +34,10 @@ public abstract class RequestManager : MonoBehaviour
     public enum MessageType : ushort
     {
         Connection,
+        RoleAttribution,
         Surrender,
-        Play
+        Play,
+        PlayPrevious
     }
 
     public enum PlayerType : ushort
@@ -150,8 +154,9 @@ public abstract class RequestManager : MonoBehaviour
     {
         chessGameManager.PrepareGame(false);
         cameraManager.SetPOV(chessGameManager.GetTeam());
+        IsGameStarted = true;
     }
-    ChessGameManager.EChessTeam TypeToTeam(PlayerType _pType)
+    protected ChessGameManager.EChessTeam TypeToTeam(PlayerType _pType)
     {
         if (_pType == PlayerType.White)
             return ChessGameManager.EChessTeam.White;
@@ -177,6 +182,7 @@ public abstract class RequestManager : MonoBehaviour
             return false;
         }
         chessGameManager.PlayTurn(move);
+        chessGameManager.moves.Add(move);
         print("Player " + TeamToString(_team) + " asks or move !" + move.from + move.to);
 
         return true;
@@ -191,6 +197,7 @@ public abstract class RequestManager : MonoBehaviour
             move.to = _moves[i + 1];
             chessGameManager.PlayTurn(move);
         }
+        StartGameplay();
     }
     bool Surrender(byte[] _team)
     {
@@ -225,7 +232,7 @@ public abstract class RequestManager : MonoBehaviour
     public void RequestMove(ChessGameManager.Move _move)
     {
         byte[] data = new byte[2];
-        data = BitConverter.GetBytes((ushort)_move.from);
+        data.Concat(BitConverter.GetBytes((ushort)_move.from));
         print("Asking for move" + _move.from + _move.to);
         SendMessage(MessageType.Play, data.ToString());
     }

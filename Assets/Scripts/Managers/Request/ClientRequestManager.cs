@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Net.Sockets;
@@ -93,5 +94,24 @@ public class ClientRequestManager : RequestManager
     {
         SendMessage(_messageType, _message, server);
     }
+    #endregion
+    #region Requests
+    #region Handler
+    public void HandleRoleAttribution(byte[] _data)
+    {
+        if (_data.Length != 1)
+            Debug.LogWarning("Role attribution: Invalid data length");
+        chessGameManager.SetTeam(TypeToTeam((PlayerType)_data[0])); //Nice conversion bro °o^
+    }
+    #endregion
+    #region Sender
+    public void RequestRole(PlayerType _pType)
+    {
+        byte[] data = new byte[1];
+        data = BitConverter.GetBytes((byte)_pType);
+        print("Asking for role: " +_pType.ToString());
+        SendMessage(MessageType.RoleAttribution, data.ToString());
+    }
+    #endregion
     #endregion
 }
