@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
 
-public class Network : MonoBehaviour
+public abstract class Network : MonoBehaviour
 {
     protected Socket socket;
     protected int port = 11000;

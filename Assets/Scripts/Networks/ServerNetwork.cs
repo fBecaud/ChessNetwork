@@ -7,10 +7,8 @@ using UnityEngine;
 
 public class ServerNetwork : Network
 {
-        [SerializeField] private RequestManager requestManager;
+        [SerializeField] private ServerRequestManager requestManager;
         
-        private Socket socket;
-        private int port = 11000;
         private IPEndPoint localEP;
 
         private Thread acceptThread;

@@ -47,7 +47,7 @@ public partial class ChessGameManager : MonoBehaviour
         None
     }
 
-    public enum EChessTeam
+    public enum EChessTeam : byte
     {
         White = 0,
         Black,
