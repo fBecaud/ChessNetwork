@@ -10,7 +10,7 @@ public abstract class Network : MonoBehaviour
     protected int port = 11000;
     protected IPEndPoint serverEP;
     //Regex Pattern
-    protected string IPv4Pattern = "^((25[0 - 5] | (2[0 - 4] | 1\\d | [1 - 9] |)\\d)\\.?\\b){ 4}$";
+    protected string IPv4Pattern = "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$";
 
     public static void Disconnect(Socket _socket)
         {
@@ -68,7 +68,7 @@ public abstract class Network : MonoBehaviour
         // Define the Predicate using a lambda that checks if the IP matches the pattern
         Predicate<IPAddress> isValidIP = ipToTest => regex.IsMatch(ipToTest.ToString());
 
-        // Use FindA with the Predicate to get matching IP addresses
+        // Use Find with the Predicate to get matching IP addresses
         return Array.Find(_ip.AddressList, isValidIP);
     }
 }
