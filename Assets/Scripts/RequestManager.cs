@@ -5,6 +5,8 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Scripting.APIUpdating;
 using static RequestManager;
 using Random = UnityEngine.Random;
 
@@ -155,7 +157,7 @@ public class RequestManager : MonoBehaviour
 
         Network.SendMessage(finalPackage, _player.Socket);
     }
-
+    //Start Game server side
     private void StartGame()
     {
         int rand = Random.Range(0, 1);
@@ -174,7 +176,15 @@ public class RequestManager : MonoBehaviour
         StartGameplay();
     }
 
-
+    protected string TeamToString(ChessGameManager.EChessTeam _team)
+    {
+        if (_team == ChessGameManager.EChessTeam.White)
+            return "White";
+        else if (_team == ChessGameManager.EChessTeam.Black)
+            return "Black";
+        return "None";
+    }
+    //Set Team client side
     private void SetTeam(PlayerType _pType)
     {
         ChessGameManager.EChessTeam team = ChessGameManager.EChessTeam.None;
@@ -184,9 +194,13 @@ public class RequestManager : MonoBehaviour
         else if (_pType == PlayerType.Black)
             team = ChessGameManager.EChessTeam.Black;
         chessGameManager.SetTeam(team);
+
+
+        print("Team set to " + TeamToString(team));
     }
 
     #region Game logic
+    //Start Game client side
     void StartGameplay()
     {
 
@@ -210,8 +224,13 @@ public class RequestManager : MonoBehaviour
         move.to = _move[1];
         //Test Licicity of a move
         if (!chessGameManager.GetBoardState().IsValidMove(_team, move))
-            return false;
+        {
+            print("Asking illicit move !");
+            return false; 
+        }
         chessGameManager.PlayTurn(move);
+        print("Player "+ TeamToString(_team) +" asks or move !" + move.from + move.to);
+
         return true;
     }
     void PlayPreviousMoves(byte[] _moves, PlayerType _pType)
@@ -235,6 +254,7 @@ public class RequestManager : MonoBehaviour
             chessGameManager.EndGame(ChessGameManager.EChessTeam.Black);
         else if (_pType == PlayerType.Black)
             chessGameManager.EndGame(ChessGameManager.EChessTeam.White);
+        print("Player " + _team + " asks for Surrender");
         return true;
     }
 
@@ -258,9 +278,17 @@ public class RequestManager : MonoBehaviour
     {
         byte[] data = new byte[2];
         data = BitConverter.GetBytes((ushort)_move.from);
+        print("Asking for move" + _move.from + _move.to);
         //SendMessage(MessageType.Play, data, player);
     }
 
+    public void RequestSurrender(ChessGameManager.Move _move)
+    {
+        byte[] data = new byte[0];
+        data = BitConverter.GetBytes((ushort)_move.from);
+        print("Asking for surrender");
+        //SendMessage(MessageType.Surrender, data, player);
+    }
 
     #endregion
 
