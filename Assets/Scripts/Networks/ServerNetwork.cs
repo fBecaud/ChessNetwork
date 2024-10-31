@@ -7,69 +7,72 @@ using UnityEngine;
 
 public class ServerNetwork : Network
 {
-        [SerializeField] private ServerRequestManager requestManager;
-        
-        private IPEndPoint localEP;
+    [SerializeField] private ServerRequestManager requestManager;
 
-        private Thread acceptThread;
+    private IPEndPoint localEP;
 
-        public ServerNetwork()
+    private Thread acceptThread;
+
+    public ServerNetwork()
+    {
+        // Getting host name 
+        string host = Dns.GetHostName();
+
+        // Getting ip address using host name 
+        IPHostEntry ip = Dns.GetHostEntry(host);
+
+        IPAddress chosenIP = Get1stIPv4(ip);
+
+        Debug.Log(chosenIP.ToString());
+
+        localEP = new IPEndPoint(chosenIP, port);
+        socket = new Socket(chosenIP.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+    }
+
+    public void Start()
+    {
+        Debug.Log("Starting Server");
+        socket.Bind(localEP);
+        socket.Listen(10);
+
+        acceptThread = new Thread(ThreadBody);
+        acceptThread.Start();
+    }
+
+
+    private void ThreadBody()
+    {
+        while (Thread.CurrentThread.IsAlive)
         {
-            // Getting host name 
-            string host = Dns.GetHostName(); 
-      
-            // Getting ip address using host name 
-            IPHostEntry ip = Dns.GetHostEntry(host); 
-            Debug.Log(ip.AddressList[1].ToString()); 
-            
-            localEP = new IPEndPoint(ip.AddressList[1], port);
-            socket = new Socket(ip.AddressList[1].AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+            AcceptConnection();
         }
+    }
 
-        public void Start()
+    private void AcceptConnection()
+    {
+        try
         {
-            Debug.Log("Starting Server");
-            socket.Bind(localEP);
-            socket.Listen(10);
+            Debug.Log("Waiting for a connection...");
+            // blocking instruction
+            requestManager.AddPendingSocket(socket.Accept());
 
-            acceptThread = new Thread(ThreadBody);
-            acceptThread.Start();
+            Console.WriteLine("Accepted Client !");
         }
-
-
-        private void ThreadBody()
+        catch (Exception e)
         {
-            while (Thread.CurrentThread.IsAlive)
-            {
-                AcceptConnection();
-            }
+            Debug.Log("error " + e.ToString());
+            Disconnect(socket);
         }
+    }
 
-        private void AcceptConnection()
-        {
-            try
-            {
-                Debug.Log("Waiting for a connection...");
-                // blocking instruction
-                requestManager.AddPendingSocket(socket.Accept());
+    public void StopThread()
+    {
+        if (acceptThread != null)
+            acceptThread.Abort();
+    }
 
-                Console.WriteLine("Accepted Client !");
-            }
-            catch(Exception e)
-            {
-                Debug.Log("error " + e.ToString());
-                Disconnect(socket);
-            }
-        }
-        
-        public void StopThread()
-        {
-            if(acceptThread != null)
-                acceptThread.Abort();
-        }
-
-        private void OnDestroy()
-        {
-            StopThread();
-        }
+    private void OnDestroy()
+    {
+        StopThread();
+    }
 }

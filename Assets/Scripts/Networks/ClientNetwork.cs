@@ -26,11 +26,12 @@ public class ClientNetwork : Network
       
         // Getting ip address using host name 
         IPHostEntry ip = Dns.GetHostEntry(IP); 
-        Console.WriteLine(ip.AddressList[1].ToString()); 
+        Console.WriteLine(ip.AddressList[0].ToString()); 
             
-        serverEP = new IPEndPoint(ip.AddressList[1], port);
+        serverEP = new IPEndPoint(ip.AddressList[0], port);
+        IPAddress chosenIP = Get1stIPv4(ip);
         //IPAddress host = IPAddress.Parse("localhost");
-        socket = new Socket(ip.AddressList[1].AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+        socket = new Socket(chosenIP.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 
         connectThread = new Thread(ThreadBody);
         connectThread.Start();
@@ -47,8 +48,8 @@ public class ClientNetwork : Network
         {
             Debug.Log("Try to connect to server at " );
             socket.Connect(serverEP);
-            requestManager.AddPendingSocket(socket.Accept());
             Debug.Log("Connected to server at " );
+            //requestManager.AddPendingSocket(socket.Accept());
         }
         catch(Exception e)
         {
