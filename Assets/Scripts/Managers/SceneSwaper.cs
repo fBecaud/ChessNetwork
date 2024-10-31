@@ -32,6 +32,7 @@ namespace Managers
         
 
         public RequestManager GetRequestManager() { return requestManager;}
+        public Network GetNetwork() { return network;}
         public void SetGameType(GameType _gameType)
         {
             if (_gameType == currentGameType) return;
