@@ -7,10 +7,10 @@ using UnityEngine;
 public class ReceiveWrapper : MonoBehaviour
 {
     private readonly RequestManager requestManager;
-    private readonly RequestManager.Player player;
+    private readonly RequestManager.Client player;
     private readonly Thread thread;
 
-    ReceiveWrapper(RequestManager _requestManager, RequestManager.Player _player)
+    ReceiveWrapper(RequestManager _requestManager, RequestManager.Client _player)
     {
         requestManager = _requestManager;
         player = _player;
@@ -40,7 +40,7 @@ public class ReceiveWrapper : MonoBehaviour
 
     public void StopThread()
     {
-        if(thread != null)
+        if(thread.IsAlive)
             thread.Abort();
     }
 

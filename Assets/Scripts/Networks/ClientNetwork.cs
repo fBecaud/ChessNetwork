@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class ClientNetwork : Network
 {
-    [SerializeField] private RequestManager requestManager;
+    [SerializeField] private ClientRequestManager requestManager;
     private Thread connectThread;
     public ClientNetwork()
     {

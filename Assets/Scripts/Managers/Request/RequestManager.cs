@@ -10,19 +10,22 @@ using UnityEngine.Scripting.APIUpdating;
 using static RequestManager;
 using Random = UnityEngine.Random;
 
-public class RequestManager : MonoBehaviour
+public abstract class RequestManager : MonoBehaviour
 {
     #region Members
     public const int SIGNATURE_SIZE = 2;
     public const ushort SIGNATURE = 17593;
     private const int LENGTH_MESSAGE_SIZE = 2;
     private const int TYPE_SIZE = 2;
-    private const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
+    protected const int MAX_DATA_SIZE = 512 - SIGNATURE_SIZE - LENGTH_MESSAGE_SIZE - TYPE_SIZE;
 
     [SerializeField]
     ChessGameManager chessGameManager;
     [SerializeField]
     CameraManager cameraManager;
+
+    private ClientNetwork clientNetwork = new();
+
     #endregion
 
     #region Enums
@@ -42,102 +45,54 @@ public class RequestManager : MonoBehaviour
     }
     #endregion
 
-    public struct Player
+    public struct Client
     {
         public Socket Socket;
         public PlayerType PlayerType;
         public string IP;
 
-        public Player(PlayerType _playerType, Socket _socket)
+        public Client(PlayerType _playerType, Socket _socket)
         {
             Socket = _socket;
             PlayerType = _playerType;
             IP = _socket.LocalEndPoint.ToString();
         }
     }
+    public virtual void AddPendingReceive(Client _player) { }
 
-    #region Threads members
-
-    private static readonly Mutex pendingReceivesMutex = new Mutex();
-    private readonly List<Player> pendingReceives = new();
-
-    public void AddPendingReceive(Player _player)
-    {
-        pendingReceivesMutex.WaitOne();
-        pendingReceives.Add(_player);
-        pendingReceivesMutex.ReleaseMutex();
-    }
-
-    private static readonly Mutex pendingSocketsMutex = new Mutex();
-    private readonly List<Socket> pendingSockets = new();
-
-    public void AddPendingSocket(Socket _socket)
-    {
-        pendingSocketsMutex.WaitOne();
-        pendingSockets.Add(_socket);
-        pendingSocketsMutex.ReleaseMutex();
-    }
-
-    #endregion
-
-    private List<Player> pendingPlayer;
-
-    private Player white;  
-    private Player black;
-    private List<Player> spectators;
-
-    private ServerNetwork serverNetwork;
-
-    void Start()
-    {
-        serverNetwork = new ServerNetwork();
-    }
-
-    public void AddPlayer(Socket _socket)
-    {
-        Player newPlayer;
-
-        // if (_game.isStarted)
-        /* {
-            newPlayer = new Player(PlayerType.Spectator, _socket);
-            spectators.Add(newPlayer);
-            pendingPlayer.Add(newPlayer);
-            return;
-        } */
-
-        newPlayer = new Player(PlayerType.Undefined, _socket);
-        pendingPlayer.Add(newPlayer);
-
-
-
-        if (pendingPlayer.Count == 2)
-            StartGame();
-    }
-
-    public void ReceiveMessage(Player _player)
+    public void ReceiveMessage(Client _client)
     {
         MessageType messageType = MessageType.Play;
-        ReadMessage(ref messageType, _player);
+        ReadMessage(ref messageType, _client);
     }
 
-    private byte[] ReadMessage(ref MessageType _messageType, Player _player)
+    protected virtual byte[] ReadMessage(ref MessageType _messageType, Client _client)
     {
         byte[] messageTypeBytes = new byte[TYPE_SIZE];
         byte[] messageSizeBytes = new byte[LENGTH_MESSAGE_SIZE];
 
-        Network.ReceiveMessage(messageTypeBytes, _player.Socket);
+        Network.ReceiveMessage(messageTypeBytes, _client.Socket);
         _messageType = (MessageType)BitConverter.ToUInt16(messageTypeBytes, 0);
 
-        Network.ReceiveMessage(messageSizeBytes, _player.Socket);
+        Network.ReceiveMessage(messageSizeBytes, _client.Socket);
         ushort messageSize = BitConverter.ToUInt16(messageSizeBytes, 0);
 
         byte[] dataBytes = new byte[messageSize];
-        Network.ReceiveMessage(dataBytes, _player.Socket);
+        Network.ReceiveMessage(dataBytes, _client.Socket);
 
         return dataBytes;
     }
 
-    public void SendMessage(MessageType _messageType, string _message, Player _player)
+    abstract public void SendMessage(MessageType _messageType, string _message);
+
+    public void SendMessage(MessageType _messageType, string _message, Client _client)
+    {
+
+        byte[] finalPackage = CreateRequest(_messageType, _message);
+        Network.SendMessage(finalPackage, _client.Socket);
+    }
+
+    protected byte[] CreateRequest(MessageType _messageType, string _message)
     {
         if (_message.Length > MAX_DATA_SIZE)
         {
@@ -154,29 +109,10 @@ public class RequestManager : MonoBehaviour
                 .Concat(messageSize)
                 .Concat(data)
                 .ToArray();
-
-        Network.SendMessage(finalPackage, _player.Socket);
-    }
-    //Start Game server side
-    private void StartGame()
-    {
-        int rand = Random.Range(0, 1);
-
-        white = pendingPlayer[rand];
-        white.PlayerType = PlayerType.White;
-
-        black = pendingPlayer[rand - 1];
-        black.PlayerType = PlayerType.Black;
-
-        pendingPlayer.Clear();
-
-        //Client Output
-        //TODO: Send Message to update Team
-        //TODO: Send Message to start Game
-        StartGameplay();
+        return finalPackage;
     }
 
-    protected string TeamToString(ChessGameManager.EChessTeam _team)
+    public string TeamToString(ChessGameManager.EChessTeam _team)
     {
         if (_team == ChessGameManager.EChessTeam.White)
             return "White";
@@ -195,29 +131,32 @@ public class RequestManager : MonoBehaviour
             team = ChessGameManager.EChessTeam.Black;
         chessGameManager.SetTeam(team);
 
-
         print("Team set to " + TeamToString(team));
     }
 
     #region Game logic
     //Start Game client side
-    void StartGameplay()
+    protected void StartGameplay()
     {
 
         chessGameManager.PrepareGame(false);
         cameraManager.SetPOV(chessGameManager.GetTeam());
     }
+    ChessGameManager.EChessTeam TypeToTeam(PlayerType _pType)
+    {
+        if (_pType == PlayerType.White)
+            return ChessGameManager.EChessTeam.White;
+        else if (_pType == PlayerType.Black)
+            return ChessGameManager.EChessTeam.Black;
+        //Default
+        return ChessGameManager.EChessTeam.None;
+    }
     bool PlayMove(byte[] _move, PlayerType _pType)
     {
-        ChessGameManager.EChessTeam _team = ChessGameManager.EChessTeam.None;
         //If spectator asks to play, nothing happens
         if (_pType == PlayerType.Spectator)
             return false;
-        else if (_pType == PlayerType.White)
-            _team = ChessGameManager.EChessTeam.White;
-        else if (_pType == PlayerType.Black)
-            _team = ChessGameManager.EChessTeam.Black;
-
+        ChessGameManager.EChessTeam _team = TypeToTeam(_pType);
 
         ChessGameManager.Move move;
         move.from = _move[0];
@@ -226,10 +165,10 @@ public class RequestManager : MonoBehaviour
         if (!chessGameManager.GetBoardState().IsValidMove(_team, move))
         {
             print("Asking illicit move !");
-            return false; 
+            return false;
         }
         chessGameManager.PlayTurn(move);
-        print("Player "+ TeamToString(_team) +" asks or move !" + move.from + move.to);
+        print("Player " + TeamToString(_team) + " asks or move !" + move.from + move.to);
 
         return true;
     }
@@ -244,30 +183,30 @@ public class RequestManager : MonoBehaviour
             chessGameManager.PlayTurn(move);
         }
     }
-    bool Surrender(PlayerType _pType)
+    bool Surrender(byte[] _team)
     {
-        ChessGameManager.EChessTeam _team = ChessGameManager.EChessTeam.None;
-        //If spectator asks to play, nothing happens
-        if (_pType == PlayerType.Spectator)
+        ChessGameManager.EChessTeam team = (ChessGameManager.EChessTeam)_team[0];
+        //If spectator asks to surrender, nothing happens
+        if (team == ChessGameManager.EChessTeam.None)
             return false;
-        else if (_pType == PlayerType.White)
+        else if (team == ChessGameManager.EChessTeam.White)
             chessGameManager.EndGame(ChessGameManager.EChessTeam.Black);
-        else if (_pType == PlayerType.Black)
+        else if (team == ChessGameManager.EChessTeam.Black)
             chessGameManager.EndGame(ChessGameManager.EChessTeam.White);
-        print("Player " + _team + " asks for Surrender");
+        print("Player " + TeamToString(team) + " asks for Surrender");
         return true;
     }
 
     public bool ProcessRequest(MessageType _messageType, byte[] data, PlayerType _pType)
     {
-        bool success = false; // Can be replaced by several
+        bool success = true; // Can be replaced by several returns
         switch (_messageType)
         {
             case MessageType.Play:
-                success = PlayMove(data, _pType);
+                success &= PlayMove(data, _pType);
                 break;
             case MessageType.Surrender:
-                success = Surrender(_pType);
+                success &= Surrender(data);
                 break;
             default:
                 break;
@@ -279,46 +218,20 @@ public class RequestManager : MonoBehaviour
         byte[] data = new byte[2];
         data = BitConverter.GetBytes((ushort)_move.from);
         print("Asking for move" + _move.from + _move.to);
-        //SendMessage(MessageType.Play, data, player);
+        SendMessage(MessageType.Play, data.ToString());
     }
 
-    public void RequestSurrender(ChessGameManager.Move _move)
+    public void RequestSurrender()
     {
-        byte[] data = new byte[0];
-        data = BitConverter.GetBytes((ushort)_move.from);
+        byte[] data = new byte[1];
+        data = BitConverter.GetBytes((byte)chessGameManager.GetTeam());
         print("Asking for surrender");
-        //SendMessage(MessageType.Surrender, data, player);
+        SendMessage(MessageType.Surrender, data.ToString());
     }
 
     #endregion
 
 
-    // Update is called once per frame
-    void Update()
-    {
 
-        pendingReceivesMutex.WaitOne();
-
-        foreach (var player in pendingReceives)
-        {
-            ReceiveMessage(player);
-        }
-
-        pendingReceives.Clear();
-
-        pendingReceivesMutex.ReleaseMutex();
-
-
-        pendingSocketsMutex.WaitOne();
-
-        foreach (var socket in pendingSockets)
-        {
-            AddPlayer(socket);
-        }
-
-        pendingSockets.Clear();
-
-        pendingSocketsMutex.ReleaseMutex();
-    }
 
 }
