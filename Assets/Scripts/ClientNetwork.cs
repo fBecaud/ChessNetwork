@@ -7,12 +7,18 @@ using UnityEngine;
 
 public class ClientNetwork : Network
 {
+    [SerializeField] private RequestManager requestManager;
     private Thread connectThread;
     public ClientNetwork()
     {
         
     }
-    
+
+    private void Start()
+    {
+        //Connect("localhost");
+    }
+
     public void Connect(string IP)
     {
         // Getting host name 
@@ -27,6 +33,7 @@ public class ClientNetwork : Network
         socket = new Socket(ip.AddressList[1].AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 
         connectThread = new Thread(ThreadBody);
+        connectThread.Start();
     }
     
     private void ThreadBody()
@@ -38,20 +45,21 @@ public class ClientNetwork : Network
     {
         try
         {
-            Console.WriteLine("Try to connect to server at " );
+            Debug.Log("Try to connect to server at " );
             socket.Connect(serverEP);
-            Console.WriteLine("Connected to server at " );
+            requestManager.AddPendingSocket(socket.Accept());
+            Debug.Log("Connected to server at " );
         }
         catch(Exception e)
         {
-            Console.WriteLine("error connecting to server " + e.ToString());
+            Debug.Log("error connecting to server " + e.ToString());
             Disconnect(socket);
         }
     }
     
     public void StopThread()
     {
-        if(connectThread.IsAlive)
+        if(connectThread != null)
             connectThread.Abort();
     }
 

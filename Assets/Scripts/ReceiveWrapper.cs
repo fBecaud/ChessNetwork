@@ -40,7 +40,7 @@ public class ReceiveWrapper : MonoBehaviour
 
     public void StopThread()
     {
-        if(thread.IsAlive)
+        if(thread != null)
             thread.Abort();
     }
 
