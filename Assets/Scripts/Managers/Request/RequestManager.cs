@@ -54,12 +54,14 @@ public abstract class RequestManager : MonoBehaviour
         public Socket Socket;
         public PlayerType PlayerType;
         public string IP;
+        public ReceiveWrapper wrapper;
 
         public Client(PlayerType _playerType, Socket _socket)
         {
             Socket = _socket;
             PlayerType = _playerType;
             IP = _socket.LocalEndPoint.ToString();
+            wrapper = null;
         }
     }
     protected virtual void Start()
@@ -71,13 +73,15 @@ public abstract class RequestManager : MonoBehaviour
     }
     
     public virtual void AddClient(Socket _socket) { }
-    public virtual void AddPendingReceive(Client _player) { }
+    public virtual void AddPendingReceive(Socket _socket) { }
 
     public void ReceiveMessage(Client _client)
     {
         MessageType messageType = MessageType.Play;
         byte[] data = ReadMessage(ref messageType, _client);
-        ProcessRequest(messageType, data, _client.PlayerType);
+        if(_client.wrapper != null)
+            _client.wrapper.PlayReceive();
+        ProcessRequest(messageType, data, _client);
     }
 
     protected virtual byte[] ReadMessage(ref MessageType _messageType, Client _client)
@@ -97,16 +101,16 @@ public abstract class RequestManager : MonoBehaviour
         return dataBytes;
     }
 
-    abstract public void SendMessage(MessageType _messageType, string _message);
+    abstract public void SendMessage(MessageType _messageType, byte[] _message);
 
-    public void SendMessage(MessageType _messageType, string _message, Client _client)
+    public void SendMessage(MessageType _messageType, byte[] _message, Client _client)
     {
 
         byte[] finalPackage = CreateRequest(_messageType, _message);
         Network.SendMessage(finalPackage, _client.Socket);
     }
 
-    protected byte[] CreateRequest(MessageType _messageType, string _message)
+    protected byte[] CreateRequest(MessageType _messageType, byte[] _message)
     {
         if (_message.Length > MAX_DATA_SIZE)
         {
@@ -115,13 +119,12 @@ public abstract class RequestManager : MonoBehaviour
 
         byte[] signature = BitConverter.GetBytes(SIGNATURE);
         byte[] messageType = BitConverter.GetBytes((ushort)_messageType);
-        byte[] data = Encoding.ASCII.GetBytes(_message);
-        byte[] messageSize = BitConverter.GetBytes((ushort)data.Length);
+        byte[] messageSize = BitConverter.GetBytes((ushort)_message.Length);
         byte[] finalPackage =
             signature
                 .Concat(messageType)
                 .Concat(messageSize)
-                .Concat(data)
+                .Concat(_message)
                 .ToArray();
         return finalPackage;
     }
@@ -213,28 +216,33 @@ public abstract class RequestManager : MonoBehaviour
         return true;
     }
 
-    public bool ProcessRequest(MessageType _messageType, byte[] data, PlayerType _pType)
+    public bool ProcessRequest(MessageType _messageType, byte[] data, Client _client)
     {
         bool success = true; // Can be replaced by several returns
         switch (_messageType)
         {
             case MessageType.Play:
-                success &= PlayMove(data, _pType);
+                success &= PlayMove(data, _client.PlayerType);
                 break;
             case MessageType.Surrender:
                 success &= Surrender(data);
                 break;
+            
             default:
+                success &= ProcessRequestInternal(_messageType, data, _client);
                 break;
         }
         return success;
     }
+    public virtual bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client) { return false; }
+    
+
     public void RequestMove(ChessGameManager.Move _move)
     {
         byte[] data = new byte[2];
         data.Concat(BitConverter.GetBytes((ushort)_move.from));
         print("Asking for move" + _move.from + _move.to);
-        SendMessage(MessageType.Play, data.ToString());
+        SendMessage(MessageType.Play, data);
     }
 
     public void RequestSurrender()
@@ -242,7 +250,7 @@ public abstract class RequestManager : MonoBehaviour
         byte[] data = new byte[1];
         data = BitConverter.GetBytes((byte)chessGameManager.GetTeam());
         print("Asking for surrender");
-        SendMessage(MessageType.Surrender, data.ToString());
+        SendMessage(MessageType.Surrender, data);
     }
 
     #endregion

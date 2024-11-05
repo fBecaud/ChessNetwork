@@ -1,15 +1,9 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
-using System.Security.Cryptography;
 using System.Threading;
-using UnityEditor.VersionControl;
 using UnityEngine;
-using UnityEngine.Scripting.APIUpdating;
-using static ChessGameManager;
-using static RequestManager;
 
 public class ServerRequestManager : RequestManager
 {
@@ -25,12 +19,12 @@ public class ServerRequestManager : RequestManager
     #region Threads members
 
     private static readonly Mutex pendingReceivesMutex = new Mutex();
-    private readonly List<Client> pendingReceives = new();
+    private readonly List<Socket> pendingReceives = new();
 
-    public override void AddPendingReceive(Client _player)
+    public override void AddPendingReceive(Socket _socket)
     {
         pendingReceivesMutex.WaitOne();
-        pendingReceives.Add(_player);
+        pendingReceives.Add(_socket);
         pendingReceivesMutex.ReleaseMutex();
     }
 
@@ -43,8 +37,6 @@ public class ServerRequestManager : RequestManager
         pendingSockets.Add(_socket);
         pendingSocketsMutex.ReleaseMutex();
     }
-    
-    private List<ReceiveWrapper> clientsWrapper = new();
 
     #endregion
 
@@ -64,9 +56,16 @@ public class ServerRequestManager : RequestManager
 
         pendingReceivesMutex.WaitOne();
 
-        foreach (var player in pendingReceives)
+        foreach (var socket in pendingReceives)
         {
-            ReceiveMessage(player);
+            foreach (var client in pendingClients)
+            {
+                if (client.Socket == socket)
+                {
+                    ReceiveMessage(client);
+                    break;
+                }
+            }
         }
 
         pendingReceives.Clear();
@@ -99,10 +98,10 @@ public class ServerRequestManager : RequestManager
         } */
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
+        newPlayer.wrapper = new ReceiveWrapper(this, _socket);
         pendingClients.Add(newPlayer);
-        clientsWrapper.Add(new ReceiveWrapper(this, newPlayer));
-        
     }
+    
     //Start Game server side
     protected void StartGame()
     {
@@ -110,7 +109,7 @@ public class ServerRequestManager : RequestManager
         base.StartGameplay();
     }
     #region Message Handler
-    public override void SendMessage(MessageType _messageType, string _message)
+    public override void SendMessage(MessageType _messageType, byte[] _message)
     {
         foreach (Client client in pendingClients)
         {
@@ -146,13 +145,29 @@ public class ServerRequestManager : RequestManager
 
     #region Requests
     #region Handler
-    public void HandleRoleAttribution(byte[] _data, Client _client)
+    
+    public override bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client)
     {
-        if (_data.Length != 1)
+        bool success = true; // Can be replaced by several returns
+        switch (_messageType)
+        {
+            case MessageType.RoleAttribution:
+                success &= HandleRoleAttribution(data, _client);
+                break;
+            
+            default:
+                break;
+        }
+        return success;
+    }
+    
+    public bool HandleRoleAttribution(byte[] _data, Client _client)
+    {
+        if (_data.Length != 2)
         {
             Debug.LogWarning("Role attribution: Invalid data length");
         }
-        PlayerType requestedType = (PlayerType)_data[0];
+        PlayerType requestedType = (PlayerType)BitConverter.ToUInt16(_data);
         PlayerType attributedType = PlayerType.Undefined;
 
         if (!IsGameStarted &&
@@ -169,6 +184,7 @@ public class ServerRequestManager : RequestManager
 
         RequestRoleAttribution(attributedType, _client);
         RequestPlayPrevious(_client);
+        return true;
     }
     #endregion
     #region Sender
@@ -180,7 +196,7 @@ public class ServerRequestManager : RequestManager
             data.Concat(BitConverter.GetBytes((ushort)move.from));
 
         print("Asking for move list replay");
-        SendMessage(MessageType.PlayPrevious, data.ToString(), _client);
+        SendMessage(MessageType.PlayPrevious, data, _client);
     }
     public void RequestRoleAttribution(PlayerType _role, Client _client)
     {
@@ -189,7 +205,7 @@ public class ServerRequestManager : RequestManager
         data = BitConverter.GetBytes((byte)_role);
 
         print("Sending role attribution");
-        SendMessage(MessageType.RoleAttribution, data.ToString(), _client);
+        SendMessage(MessageType.RoleAttribution, data, _client);
     }
     #endregion
     #endregion

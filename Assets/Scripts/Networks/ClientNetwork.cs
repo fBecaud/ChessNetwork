@@ -19,15 +19,17 @@ public class ClientNetwork : Network
         //Connect("localhost");
     }
 
-    public void Connect(string IP)
+     public void Connect(string IP)
     {
         // Getting ip address using host name 
-        IPHostEntry ip = Dns.GetHostEntry(IP); 
-        Console.WriteLine(ip.AddressList[0].ToString()); 
-            
-        serverEP = new IPEndPoint(ip.AddressList[0], port);
+        IPHostEntry ip = Dns.GetHostEntry(IP);
+        //IPHostEntry ip = Dns.GetHostEntry("localhost");
+        //IPAddress chosenIP = ip.AddressList[1];
+        
         IPAddress chosenIP = Get1stIPv4(ip);
-        //IPAddress host = IPAddress.Parse("localhost");
+        Console.WriteLine(chosenIP.ToString()); 
+            
+        serverEP = new IPEndPoint(chosenIP, port);
         socket = new Socket(chosenIP.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 
         connectThread = new Thread(ThreadBody);
@@ -36,17 +38,17 @@ public class ClientNetwork : Network
     
     private void ThreadBody()
     {
-        Connect();
+        StartConnection();
     }
 
-    private void Connect()
+    private void StartConnection()
     {
         try
         {
             Debug.Log("Try to connect to server at " );
             socket.Connect(serverEP);
             Debug.Log("Connected to server at " );
-            //requestManager.AddPendingSocket(socket.Accept());
+            requestManager.AddPendingSocket(socket);
         }
         catch(Exception e)
         {

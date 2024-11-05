@@ -20,8 +20,10 @@ public class ServerNetwork : Network
 
         // Getting ip address using host name 
         IPHostEntry ip = Dns.GetHostEntry(host);
-
         IPAddress chosenIP = Get1stIPv4(ip);
+        
+        //IPHostEntry ip = Dns.GetHostEntry("localhost");
+        //IPAddress chosenIP = ip.AddressList[1];
 
         Debug.Log(chosenIP.ToString());
 
@@ -54,7 +56,8 @@ public class ServerNetwork : Network
         {
             Debug.Log("Waiting for a connection...");
             // blocking instruction
-            requestManager.AddPendingSocket(socket.Accept());
+            Socket newSocket = socket.Accept();
+            requestManager.AddPendingSocket(newSocket);
 
             Console.WriteLine("Accepted Client !");
         }

@@ -4,19 +4,21 @@ using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class ClientRequestManager : RequestManager
 {
     #region Members
     private Client server;
     private ClientNetwork clientNetwork;
-
+    public PlayerType playerType = PlayerType.Undefined;
+    
     #region Threads members
 
     private static readonly Mutex pendingReceiveMutex = new Mutex();
     private bool pendingReceive;
 
-    public override void AddPendingReceive(Client _client)
+    public override void AddPendingReceive(Socket _socket)
     {
         pendingReceiveMutex.WaitOne();
         pendingReceive = true;
@@ -32,8 +34,6 @@ public class ClientRequestManager : RequestManager
         pendingSocket = _socket;
         pendingSocketMutex.ReleaseMutex();
     }
-
-    private ReceiveWrapper serverWrapper;
 
     #endregion
 
@@ -84,13 +84,28 @@ public class ClientRequestManager : RequestManager
         } */
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
+        newPlayer.wrapper = new ReceiveWrapper(this, _socket);
         server = newPlayer;
-        serverWrapper = new ReceiveWrapper(this, newPlayer);
-
+        
+        RequestRole(playerType);
     }
+    
     #endregion
     #region Message Handler
-    public override void SendMessage(MessageType _messageType, string _message)
+
+    public override bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client)
+    {
+        bool success = true; // Can be replaced by several returns
+        switch (_messageType)
+        {
+            default:
+                break;
+        }
+        return success;
+    }
+    
+    
+    public override void SendMessage(MessageType _messageType, byte[] _message)
     {
         SendMessage(_messageType, _message, server);
     }
@@ -101,16 +116,16 @@ public class ClientRequestManager : RequestManager
     {
         if (_data.Length != 1)
             Debug.LogWarning("Role attribution: Invalid data length");
-        chessGameManager.SetTeam(TypeToTeam((PlayerType)_data[0])); //Nice conversion bro °o^
+        chessGameManager.SetTeam(TypeToTeam((PlayerType)_data[0])); //Nice conversion bro ï¿½o^
     }
     #endregion
     #region Sender
     public void RequestRole(PlayerType _pType)
     {
-        byte[] data = new byte[1];
+        byte[] data = new byte[2];
         data = BitConverter.GetBytes((byte)_pType);
         print("Asking for role: " +_pType.ToString());
-        SendMessage(MessageType.RoleAttribution, data.ToString());
+        SendMessage(MessageType.RoleAttribution, data);
     }
     #endregion
     #endregion

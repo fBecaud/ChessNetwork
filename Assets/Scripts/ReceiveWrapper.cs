@@ -1,22 +1,33 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
 
 public class ReceiveWrapper
 {
     private readonly RequestManager requestManager;
-    private readonly RequestManager.Client client;
     private readonly Thread thread;
+    private readonly Socket socket;
+    private bool pendingReceiveLastMessage = false;
 
-    public ReceiveWrapper(RequestManager _requestManager, RequestManager.Client _client)
+    public ReceiveWrapper(RequestManager _requestManager, Socket _socket)
     {
         requestManager = _requestManager;
-        client = _client;
+        socket = _socket;
         
         thread = new Thread(ThreadBody);
         StartThread();
+    }
+
+    public void PauseReceive()
+    {
+        pendingReceiveLastMessage = true;
+    }
+    public void PlayReceive()
+    {
+        pendingReceiveLastMessage = false;
     }
 
     public void StartThread()
@@ -27,20 +38,24 @@ public class ReceiveWrapper
 
     private void ThreadBody()
     {
-        while (Thread.CurrentThread.IsAlive && client.Socket.Connected)
+        while (Thread.CurrentThread.IsAlive && socket.Connected)
         {
+            if (pendingReceiveLastMessage)
+                return;
+            
             byte[] signatureBytes = new byte[RequestManager.SIGNATURE_SIZE];
             
-            Network.ReceiveMessage(signatureBytes, client.Socket);
+            Network.ReceiveMessage(signatureBytes, socket);
             ushort signature = BitConverter.ToUInt16(signatureBytes,0);
 
             if (signature != RequestManager.SIGNATURE)
             {
-                Network.Disconnect(client.Socket);
+                Network.Disconnect(socket);
                 return;
             }
             
-            requestManager.AddPendingReceive(client);
+            requestManager.AddPendingReceive(socket);
+            pendingReceiveLastMessage = true;
         }
     }
 
