@@ -18,7 +18,7 @@ namespace Managers
         [SerializeField] private GameObject clientPrefab;
 
         private GameObject instantiatePrefab;
-        
+
         private Network network;
         private RequestManager requestManager;
         private GameType currentGameType = GameType.None;
@@ -27,16 +27,21 @@ namespace Managers
         {
             Server,
             Client,
+            Spectator,
             None
         }
-        
 
-        public RequestManager GetRequestManager() { return requestManager;}
-        public Network GetNetwork() { return network;}
+
+        public RequestManager GetRequestManager()
+        {
+            return requestManager;
+
+        }
+        public Network GetNetwork() { return network; }
         public void SetGameType(GameType _gameType)
         {
             if (_gameType == currentGameType) return;
-            
+
             currentGameType = _gameType;
 
             if (instantiatePrefab)
@@ -45,28 +50,40 @@ namespace Managers
                 network = null;
                 requestManager = null;
             }
-            
+
             switch (currentGameType)
             {
-                case GameType.Client:
-                    instantiatePrefab = Instantiate(clientPrefab,transform);
-                    network = instantiatePrefab.GetComponent<ClientNetwork>();
-                    requestManager = instantiatePrefab.GetComponent<ClientRequestManager>();
-                    break;
-                
                 case GameType.Server:
-                    instantiatePrefab = Instantiate(serverPrefab,transform);
+                    instantiatePrefab = Instantiate(serverPrefab, transform);
                     network = instantiatePrefab.GetComponent<ServerNetwork>();
                     requestManager = instantiatePrefab.GetComponent<ServerRequestManager>();
                     break;
+
+                case GameType.Client:
+                case GameType.Spectator:
+                    if (currentGameType == GameType.Client)
+                        clientPrefab.GetComponent<ClientNetwork>().type = GameType.Client;
+                    else if (currentGameType == GameType.Spectator)
+                        clientPrefab.GetComponent<ClientNetwork>().type = GameType.Spectator;
+
+                    instantiatePrefab = Instantiate(clientPrefab, transform);
+                    network = instantiatePrefab.GetComponent<ClientNetwork>();
+                    requestManager = instantiatePrefab.GetComponent<ClientRequestManager>();
+                    break;
+
             }
-            
-            
+
+
         }
-        
-        public static void ChangeScene(string sceneName)
+
+        public static void ChangeScene(string _sceneName)
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene() != UnityEngine.SceneManagement.SceneManager.GetSceneByName(_sceneName))
+                UnityEngine.SceneManagement.SceneManager.LoadScene(_sceneName);
+        }
+        public static void ChangeSceneForceReload(string _sceneName)
+        {
+                UnityEngine.SceneManagement.SceneManager.LoadScene(_sceneName);
         }
 
     }

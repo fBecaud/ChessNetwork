@@ -1,4 +1,5 @@
 
+using Managers;
 using System;
 using System.Net;
 using System.Net.Sockets;
@@ -9,14 +10,14 @@ public class ClientNetwork : Network
 {
     [SerializeField] private ClientRequestManager requestManager;
     private Thread connectThread;
+    public SceneSwapper.GameType type;
     public ClientNetwork()
     {
-        
     }
 
     private void Start()
     {
-        //Connect("localhost");
+        Connect("localhost");
     }
 
      public void Connect(string IP)

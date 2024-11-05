@@ -1,3 +1,4 @@
+using Managers;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -92,7 +93,7 @@ public class ClientRequestManager : RequestManager
     
     #endregion
     #region Message Handler
-
+    /*
     public override bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client)
     {
         bool success = true; // Can be replaced by several returns
@@ -103,7 +104,7 @@ public class ClientRequestManager : RequestManager
         }
         return success;
     }
-    
+    */
     
     public override void SendMessage(MessageType _messageType, byte[] _message)
     {
@@ -112,11 +113,16 @@ public class ClientRequestManager : RequestManager
     #endregion
     #region Requests
     #region Handler
-    public void HandleRoleAttribution(byte[] _data)
+    public override bool HandleRoleAttribution(byte[] _data, Client _)
     {
         if (_data.Length != 1)
+        {
             Debug.LogWarning("Role attribution: Invalid data length");
-        chessGameManager.SetTeam(TypeToTeam((PlayerType)_data[0])); //Nice conversion bro �o^
+        return false;
+        }
+        StartGameplay();
+        SafeSetTeam((PlayerType)_data[0]); //Nice conversion bro
+        return true;
     }
     #endregion
     #region Sender

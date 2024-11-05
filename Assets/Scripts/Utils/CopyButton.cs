@@ -13,7 +13,7 @@ public class CopyButton : MonoBehaviour
     {
         string host = Dns.GetHostName();
         IPHostEntry ip = Dns.GetHostEntry(host); 
-        inputField.text = ip.AddressList[1].ToString();
+        inputField.text = Network.Get1stIPv4(ip).ToString();
     }
 
     public void CopyText()

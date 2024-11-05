@@ -1,4 +1,6 @@
+using Managers;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
@@ -6,7 +8,9 @@ using System.Text;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.Scripting.APIUpdating;
+using static ChessGameManager;
 using static RequestManager;
 using Random = UnityEngine.Random;
 
@@ -26,8 +30,6 @@ public abstract class RequestManager : MonoBehaviour
     [SerializeField]
     CameraManager cameraManager;
 
-    private ClientNetwork clientNetwork = new();
-
     #endregion
 
     #region Enums
@@ -40,7 +42,7 @@ public abstract class RequestManager : MonoBehaviour
         PlayPrevious
     }
 
-    public enum PlayerType : ushort
+    public enum PlayerType : byte
     {
         White,
         Black,
@@ -66,12 +68,20 @@ public abstract class RequestManager : MonoBehaviour
     }
     protected virtual void Start()
     {
-        if (!chessGameManager) return;
-        
+    }
+    protected void SetChessGameManager()
+    {
+        if (!chessGameManager)
+            chessGameManager = FindAnyObjectByType<ChessGameManager>();
+
         if (!chessGameManager.requestManager)
             chessGameManager.requestManager = this;
     }
-    
+    protected void SetCameraGameManager()
+    {
+        if (!cameraManager)
+            cameraManager = FindAnyObjectByType<CameraManager>();
+    }
     public virtual void AddClient(Socket _socket) { }
     public virtual void AddPendingReceive(Socket _socket) { }
 
@@ -79,7 +89,7 @@ public abstract class RequestManager : MonoBehaviour
     {
         MessageType messageType = MessageType.Play;
         byte[] data = ReadMessage(ref messageType, _client);
-        if(_client.wrapper != null)
+        if (_client.wrapper != null)
             _client.wrapper.PlayReceive();
         ProcessRequest(messageType, data, _client);
     }
@@ -137,6 +147,8 @@ public abstract class RequestManager : MonoBehaviour
             return "Black";
         return "None";
     }
+    public abstract bool HandleRoleAttribution(byte[] _data, Client _client);
+
     //Set Team client side
     private void SetTeam(PlayerType _pType)
     {
@@ -155,9 +167,38 @@ public abstract class RequestManager : MonoBehaviour
     //Start Game client side
     protected void StartGameplay()
     {
+        StartCoroutine(LoadMainSceneAndSetupCoroutine());
+    }
+
+    private IEnumerator LoadMainSceneAndSetupCoroutine()
+    {
+        // Start loading the MainScene asynchronously
+        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync("MainScene");
+
+        // Wait until the scene is fully loaded
+        while (!asyncLoad.isDone)
+        {
+            yield return null;
+        }
+
+        //safely set up your game
+        SetChessGameManager();
         chessGameManager.PrepareGame(false);
-        cameraManager.SetPOV(chessGameManager.GetTeam());
         IsGameStarted = true;
+    }
+    protected void SafeSetTeam(PlayerType _team)
+    {
+        StartCoroutine(WaitStartAndSetTeamCoroutine(_team));
+    }
+
+    private IEnumerator WaitStartAndSetTeamCoroutine(PlayerType _team)
+    {
+        yield return new WaitUntil(() => IsGameStarted); // Waits until StartGame completes
+
+        // Now safe to set the team
+        chessGameManager.SetTeam(TypeToTeam(_team));
+        SetCameraGameManager();
+        cameraManager.SetPOV(chessGameManager.GetTeam());
     }
     protected ChessGameManager.EChessTeam TypeToTeam(PlayerType _pType)
     {
@@ -186,7 +227,8 @@ public abstract class RequestManager : MonoBehaviour
         }
         chessGameManager.PlayTurn(move);
         chessGameManager.moves.Add(move);
-        print("Player " + TeamToString(_team) + " asks or move !" + move.from + move.to);
+        chessGameManager.UpdatePieces();
+        print("Player " + TeamToString(_team) + " asks for move " + _move.ToString() +" !");
 
         return true;
     }
@@ -227,7 +269,9 @@ public abstract class RequestManager : MonoBehaviour
             case MessageType.Surrender:
                 success &= Surrender(data);
                 break;
-            
+            case MessageType.RoleAttribution:
+                success &= HandleRoleAttribution(data, _client);
+                break;
             default:
                 success &= ProcessRequestInternal(_messageType, data, _client);
                 break;
@@ -235,20 +279,22 @@ public abstract class RequestManager : MonoBehaviour
         return success;
     }
     public virtual bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client) { return false; }
-    
+
 
     public void RequestMove(ChessGameManager.Move _move)
     {
-        byte[] data = new byte[2];
-        data.Concat(BitConverter.GetBytes((ushort)_move.from));
-        print("Asking for move" + _move.from + _move.to);
+        byte[] data =new byte[2];
+        data[0] = (byte)_move.from;
+        data[1] = (byte)_move.to;
+        print("Asking for move " + _move.ToString() + " !");
+
         SendMessage(MessageType.Play, data);
     }
 
     public void RequestSurrender()
     {
         byte[] data = new byte[1];
-        data = BitConverter.GetBytes((byte)chessGameManager.GetTeam());
+        data[0] = (byte)chessGameManager.GetTeam();
         print("Asking for surrender");
         SendMessage(MessageType.Surrender, data);
     }

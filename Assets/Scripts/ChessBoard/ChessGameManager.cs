@@ -116,6 +116,23 @@ public partial class ChessGameManager : MonoBehaviour
         {
             return move1.from != move2.from || move1.to != move2.to;
         }
+        public string StringFrom()
+        {
+            char line = (char)('A' + (char)(from % BOARD_SIZE));
+            char column = (char)('1' + (char)(from / BOARD_SIZE));
+            return string.Concat(line, column);
+
+        }
+        public string StringTo()
+        {
+            char line = (char)('A' + (char)(to % BOARD_SIZE));
+            char column = (char)('1' + (char)(to / BOARD_SIZE));
+            return string.Concat(line, column);
+        }
+        public override string ToString()
+        {
+            return "from " + StringFrom() + " to " + StringTo();
+        }
     }
 
     #endregion
@@ -198,7 +215,7 @@ public partial class ChessGameManager : MonoBehaviour
             }
             // raise event
             if (OnPlayerTurn != null)
-                OnPlayerTurn(IsPlayerTurn());
+                OnPlayerTurn(teamTurn == EChessTeam.White);
         }
     }
 
@@ -284,7 +301,7 @@ public partial class ChessGameManager : MonoBehaviour
         CreatePieces();
 
         if (OnPlayerTurn != null)
-            OnPlayerTurn(IsPlayerTurn());
+            OnPlayerTurn(teamTurn == EChessTeam.White);
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
     }
@@ -365,7 +382,7 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
 
-    void UpdatePieces()
+    public void UpdatePieces()
     {
         teamPiecesArray[0].Hide();
         teamPiecesArray[1].Hide();
@@ -402,6 +419,8 @@ public partial class ChessGameManager : MonoBehaviour
 
     void UpdatePlayerTurn()
     {
+        if (!IsPlayerTurn())
+            return;
         if (Input.GetMouseButton(0))
         {
             if (grabbed)

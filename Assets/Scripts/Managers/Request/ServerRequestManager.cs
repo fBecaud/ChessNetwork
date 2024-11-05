@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
 using System.Threading;
+using TMPro.Examples;
 using UnityEngine;
 
 public class ServerRequestManager : RequestManager
@@ -145,7 +147,7 @@ public class ServerRequestManager : RequestManager
 
     #region Requests
     #region Handler
-    
+    /*
     public override bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client)
     {
         bool success = true; // Can be replaced by several returns
@@ -160,9 +162,11 @@ public class ServerRequestManager : RequestManager
         }
         return success;
     }
-    
-    public bool HandleRoleAttribution(byte[] _data, Client _client)
+    */
+    public override bool HandleRoleAttribution(byte[] _data, Client _client)
     {
+        Console.WriteLine("Role attribution request received");
+
         if (_data.Length != 2)
         {
             Debug.LogWarning("Role attribution: Invalid data length");
@@ -176,33 +180,45 @@ public class ServerRequestManager : RequestManager
         {
             attributedType = (PlayerType)UnityEngine.Random.Range(0, 1);
             PlayerType otherTeam = (PlayerType)(((byte)attributedType + 1) % 2);
-            chessGameManager.SetTeam(TypeToTeam(otherTeam));
             StartGame();
+            SafeSetTeam(otherTeam);
         }
         else
             attributedType = PlayerType.Spectator;
 
-        RequestRoleAttribution(attributedType, _client);
-        RequestPlayPrevious(_client);
+        SendRoleAttribution(attributedType, _client);
+        StartCoroutine(WaitForGameStartAndSendPlayPrevious(_client));
         return true;
     }
+
     #endregion
     #region Sender
-    public void RequestPlayPrevious(Client _client)
+    private IEnumerator WaitForGameStartAndSendPlayPrevious(Client _client)
+    {
+        // Wait until IsGameStarted is true
+        while (!IsGameStarted)
+        {
+            yield return null; // Wait for the next frame
+        }
+
+        // Once IsGameStarted is true, send the previous moves
+        SendPlayPrevious(_client);
+    }
+    public void SendPlayPrevious(Client _client)
     {
 
         byte[] data = new byte[0];
         foreach (ChessGameManager.Move move in chessGameManager.moves)
             data.Concat(BitConverter.GetBytes((ushort)move.from));
 
-        print("Asking for move list replay");
+        print("Sending move list replay");
         SendMessage(MessageType.PlayPrevious, data, _client);
     }
-    public void RequestRoleAttribution(PlayerType _role, Client _client)
+    public void SendRoleAttribution(PlayerType _role, Client _client)
     {
 
         byte[] data = new byte[1];
-        data = BitConverter.GetBytes((byte)_role);
+        data[0] = (byte)_role;
 
         print("Sending role attribution");
         SendMessage(MessageType.RoleAttribution, data, _client);

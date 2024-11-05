@@ -1,3 +1,4 @@
+using Managers;
 using System;
 using System.Net;
 using System.Net.Sockets;
@@ -10,7 +11,7 @@ public abstract class Network : MonoBehaviour
     protected int port = 11000;
     protected IPEndPoint serverEP;
     //Regex Pattern
-    protected string IPv4Pattern = "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$";
+    protected static string IPv4Pattern = "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$";
 
     public static void Disconnect(Socket _socket)
         {
@@ -61,7 +62,7 @@ public abstract class Network : MonoBehaviour
             Console.WriteLine("error receiving message : " + e.ToString());
         }
     }
-    protected IPAddress Get1stIPv4(IPHostEntry _ip)
+    public static IPAddress Get1stIPv4(IPHostEntry _ip)
     {
         Regex regex = new Regex(IPv4Pattern);
 
