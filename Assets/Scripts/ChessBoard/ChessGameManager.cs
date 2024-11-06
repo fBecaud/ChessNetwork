@@ -236,6 +236,7 @@ public partial class ChessGameManager : MonoBehaviour
     {
         yield return new WaitForSeconds(_duration);
         PrepareGame(false);
+        UpdatePieces();
     }
     // used to instantiate newly promoted queen
     private void AddQueenAtPos(int pos)
