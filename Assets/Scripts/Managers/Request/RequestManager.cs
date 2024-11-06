@@ -270,7 +270,7 @@ public abstract class RequestManager : MonoBehaviour
         move.from = _move[0];
         move.to = _move[1];
         //Test Licicity of a move
-        if (!chessGameManager.GetBoardState().IsValidMove(_team, move))
+        if (self.playerType != PlayerType.Spectator && !chessGameManager.GetBoardState().IsValidMove(_team, move))
         {
             print("Asking illicit move !");
             return false;

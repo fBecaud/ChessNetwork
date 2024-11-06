@@ -188,8 +188,10 @@ public class ServerRequestManager : RequestManager
             SafeSetTeam(otherTeam);
         }
         else
+        {
+            StartGame();
             attributedType = PlayerType.Spectator;
-
+        }
         for (int i = 0; i < pendingClients.Count; i++)
             if (pendingClients[i].Socket == _client.Socket)
             {
