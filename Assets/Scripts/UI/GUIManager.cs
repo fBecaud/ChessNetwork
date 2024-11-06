@@ -56,7 +56,7 @@ public class GUIManager : MonoBehaviour
     public void DisplayWinner(string name)
     {
         winnerTr.gameObject.SetActive(true);
-        whiteScoreText.text = string.Format("Winner is " + name);
+        winnerText.text = string.Format("Winner is " + name);
     }
     public void HideWinner()
     {
