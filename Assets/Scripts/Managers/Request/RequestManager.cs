@@ -224,6 +224,7 @@ public abstract class RequestManager : MonoBehaviour
         //safely set up your game
         SetChessGameManager();
         chessGameManager.PrepareGame(false);
+        chessGameManager.UpdatePieces();
         IsGameStarted = true;
     }
     protected void SafeSetTeam(PlayerType _team)
