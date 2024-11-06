@@ -29,7 +29,7 @@ We had the opportunity to create a server-client solution than can both host and
 ## Gameplay
 
 ![SC1](Screenshots/screen1.png)    
-![SC2](Screenshots/screen 2.png)    
+![SC2](Screenshots/screen2.png)    
 ![SC3](Screenshots/screen3.png)   
 ![SC4](Screenshots/screen4.png)   
 ![SC5](Screenshots/screen5.png)    
