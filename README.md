@@ -6,27 +6,27 @@ The goal of this project is to apprehend the principle of basic network by using
 We had the opportunity to create a server-client solution than can both host and join a game.
 
 
-## Functionalities    
+# Functionalities    
 
-# Online
+## Online
 
 - As you can espect, it is possible to play Online in Lan to this projet. It only need the IP of the friend you want to play with. To ensure more accesibility, while hosting, the program give you your own IP adress, so you can easily share it with your friend.
 
-# Nickname
+## Nickname
 
 - It is possible to enter a nickname in the game and it will be showed to your ennemy. It will also be showed in the global chat.
 
-# Chat
+## Chat
 
 - We also had an in-game chat to provide communication between the players and spectators. This chat provide also the nickname of the player who sent it.
 
-# Spectator mode
+## Spectator mode
 
 - You can also watch your friends playing in spectator mode. As you can espect you are not able to play in this mode but you can chat with the players.
 
-## Screenshots    
+# Screenshots    
 
-# Gameplay
+## Gameplay
 
 ![SC1](Screenshots/screen1.png)    
 ![SC2](Screenshots/screen 2.png)    
@@ -34,17 +34,17 @@ We had the opportunity to create a server-client solution than can both host and
 ![SC4](Screenshots/screen4.png)   
 ![SC5](Screenshots/screen5.png)    
 
-# Graphs
+## Graphs
 
 ![SC6](Screenshots/screen6.png)  
 ![SC7](Screenshots/screen7.png)  
 ![SC8](Screenshots/screen8.png)  
 
-## What we learned    
+# What we learned    
 
 We learned the basis of a simple network system and how client and server should interact together. We've also learned how to send most efficient requests possible. 
 
-## Software Used    
+# Software Used    
 
 - Visual Studio 2022
 - Rider 2024.4.14
