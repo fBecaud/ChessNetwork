@@ -39,7 +39,8 @@ public abstract class RequestManager : MonoBehaviour
         RoleAttribution,
         Surrender,
         Play,
-        PlayPrevious
+        PlayPrevious,
+        Win
     }
 
     public enum PlayerType : byte
@@ -56,6 +57,8 @@ public abstract class RequestManager : MonoBehaviour
         public Socket Socket;
         public PlayerType playerType;
         public string IP;
+        public string nickname;
+
         public ReceiveWrapper wrapper;
 
         public Client(PlayerType _playerType, Socket _socket)
@@ -209,6 +212,15 @@ public abstract class RequestManager : MonoBehaviour
         //Default
         return ChessGameManager.EChessTeam.None;
     }
+    protected PlayerType TeamToType(ChessGameManager.EChessTeam _team)
+    {
+        if (_team == ChessGameManager.EChessTeam.White)
+            return PlayerType.White;
+        else if (_team == ChessGameManager.EChessTeam.Black)
+            return PlayerType.Black;
+        //Default
+        return PlayerType.Undefined;
+    }
     bool PlayMove(byte[] _move, PlayerType _pType)
     {
         //If spectator asks to play, nothing happens
@@ -257,6 +269,19 @@ public abstract class RequestManager : MonoBehaviour
         print("Player " + TeamToString(team) + " asks for Surrender");
         return true;
     }
+    bool HandleWin(byte[] _team)
+    {
+        ChessGameManager.EChessTeam team = (ChessGameManager.EChessTeam)_team[0];
+        //If spectator asks to win, nothing happens
+        if (team == ChessGameManager.EChessTeam.None)
+            return false;
+        else if (team == ChessGameManager.EChessTeam.White)
+            GUIManager.Instance.DisplayWinner(TeamToString(team));
+        else if (team == ChessGameManager.EChessTeam.Black)
+            GUIManager.Instance.DisplayWinner(TeamToString(team));
+        print("Player " + TeamToString(team) + " asks for Surrender");
+        return true;
+    }
 
     public bool ProcessRequest(MessageType _messageType, byte[] data, Client _client)
     {
@@ -297,6 +322,14 @@ public abstract class RequestManager : MonoBehaviour
         data[0] = (byte)chessGameManager.GetTeam();
         print("Asking for surrender");
         SendMessage(MessageType.Surrender, data);
+    }
+    public void RequestWin(ChessGameManager.EChessTeam _winner)
+    {
+        byte[] data = new byte[1];
+        data[0] = (byte)_winner;
+        print("Asking for victory for " + (_winner== EChessTeam.White? "White": "Black") + " !");
+
+        SendMessage(MessageType.Win, data);
     }
 
     #endregion

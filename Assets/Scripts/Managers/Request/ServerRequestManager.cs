@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Threading;
 using TMPro.Examples;
 using UnityEngine;
+using static ChessGameManager;
 
 public class ServerRequestManager : RequestManager
 {
@@ -103,7 +104,18 @@ public class ServerRequestManager : RequestManager
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
         pendingClients.Add(newPlayer);
     }
-    
+    //Returns the nickname of the first corresponding client
+    public string GetNameFromTeam(EChessTeam _team)
+    {
+        PlayerType pType = TeamToType(_team);
+        foreach (var client in pendingClients)
+        {
+            if(client.playerType == pType)
+                return client.nickname;
+        }
+        return "No client found";
+
+    }
     //Start Game server side
     protected void StartGame()
     {

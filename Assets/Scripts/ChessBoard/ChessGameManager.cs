@@ -168,7 +168,7 @@ public partial class ChessGameManager : MonoBehaviour
         chessAI = ChessAI.Instance;
         // Start game
         boardState.Reset();
-
+        GUIManager.Instance.HideWinner();
         teamTurn = EChessTeam.White;
         if (scores == null)
         {
@@ -224,6 +224,7 @@ public partial class ChessGameManager : MonoBehaviour
         scores[(int)_winner]++;
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
+        requestManager.RequestWin(_winner);
     }
 
     // used to instantiate newly promoted queen
