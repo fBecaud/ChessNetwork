@@ -40,6 +40,7 @@ public abstract class RequestManager : MonoBehaviour
         Surrender,
         Play,
         PlayPrevious,
+        Chat,
         Win
     }
 
@@ -57,8 +58,7 @@ public abstract class RequestManager : MonoBehaviour
         public Socket Socket;
         public PlayerType playerType;
         public string IP;
-        public string nickname;
-
+        public string NickName;
         public ReceiveWrapper wrapper;
 
         public Client(PlayerType _playerType, Socket _socket)
@@ -69,6 +69,8 @@ public abstract class RequestManager : MonoBehaviour
             wrapper = null;
         }
     }
+
+    public event Action<string, Client> SendChat;
     protected virtual void Start()
     {
     }
@@ -87,6 +89,13 @@ public abstract class RequestManager : MonoBehaviour
     }
     public virtual void AddClient(Socket _socket) { }
     public virtual void AddPendingReceive(Socket _socket) { }
+
+    public bool ReceiveChat(byte[] _message, Client _client)
+    {
+        string message = Encoding.ASCII.GetString(_message);
+        SendChat?.Invoke(message, _client);
+        return true;
+    }
 
     public void ReceiveMessage(Client _client)
     {
@@ -121,6 +130,18 @@ public abstract class RequestManager : MonoBehaviour
 
         byte[] finalPackage = CreateRequest(_messageType, _message);
         Network.SendMessage(finalPackage, _client.Socket);
+    }
+
+    public void RequestChat(string _message, Client _client = null)
+    {
+        byte[] bytesMessage = Encoding.ASCII.GetBytes(_message);
+
+        if (_client == null)
+        {
+            SendMessage(MessageType.Chat, bytesMessage);
+            return;
+        }
+        SendMessage(MessageType.Chat, bytesMessage, _client);
     }
 
     protected byte[] CreateRequest(MessageType _messageType, byte[] _message)
@@ -296,6 +317,9 @@ public abstract class RequestManager : MonoBehaviour
                 break;
             case MessageType.RoleAttribution:
                 success &= HandleRoleAttribution(data, _client);
+                break;
+            case MessageType.Chat:
+                success &= ReceiveChat(data, _client);
                 break;
             default:
                 success &= ProcessRequestInternal(_messageType, data, _client);
