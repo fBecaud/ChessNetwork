@@ -201,15 +201,16 @@ public abstract class RequestManager : MonoBehaviour
 
     private IEnumerator LoadMainSceneAndSetupCoroutine()
     {
-        // Start loading the MainScene asynchronously
-        AsyncOperation asyncLoad = SceneManager.LoadSceneAsync("MainScene");
+        if (!SceneSwapper.IsAlreadyLoaded("MainScene"))
+        {    // Start loading the MainScene asynchronously
+            AsyncOperation asyncLoad = SceneManager.LoadSceneAsync("MainScene");
 
-        // Wait until the scene is fully loaded
-        while (!asyncLoad.isDone)
-        {
-            yield return null;
+            // Wait until the scene is fully loaded
+            while (!asyncLoad.isDone)
+            {
+                yield return null;
+            }
         }
-
         //safely set up your game
         SetChessGameManager();
         chessGameManager.PrepareGame(false);

@@ -131,7 +131,7 @@ public class ClientRequestManager : RequestManager
         StartGameplay();
         PlayerType clientType= (PlayerType)_data[0];
         self.playerType = clientType;
-        PlayerType serverType = clientType+1%2;
+        PlayerType serverType = (PlayerType)(((byte)clientType+1)%2);
         other.playerType = serverType;
         SafeSetTeam(clientType);
         return true;
