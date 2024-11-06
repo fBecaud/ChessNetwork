@@ -8,19 +8,19 @@ We had the opportunity to create a server-client solution than can both host and
 
 ## Functionalities    
 
-#Online
+# Online
 
 - As you can espect, it is possible to play Online in Lan to this projet. It only need the IP of the friend you want to play with. To ensure more accesibility, while hosting, the program give you your own IP adress, so you can easily share it with your friend.
 
-#Nickname
+# Nickname
 
 - It is possible to enter a nickname in the game and it will be showed to your ennemy. It will also be showed in the global chat.
 
-#Chat
+# Chat
 
 - We also had an in-game chat to provide communication between the players and spectators. This chat provide also the nickname of the player who sent it.
 
-#Spectator mode
+# Spectator mode
 
 - You can also watch your friends playing in spectator mode. As you can espect you are not able to play in this mode but you can chat with the players.
 
