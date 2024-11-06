@@ -129,7 +129,8 @@ public class ServerRequestManager : RequestManager
 
 
         if (_messageType == MessageType.Play
-            || _messageType == MessageType.Surrender)
+            || _messageType == MessageType.Surrender 
+            || _messageType == MessageType.Chat)
             SendToAllBut(request, _client);
         return request;
     }
