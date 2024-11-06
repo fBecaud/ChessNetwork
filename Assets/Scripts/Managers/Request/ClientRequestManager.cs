@@ -10,7 +10,6 @@ using UnityEngine.Serialization;
 public class ClientRequestManager : RequestManager
 {
     #region Members
-    private Client server;
     private ClientNetwork clientNetwork;
     public PlayerType playerType = PlayerType.Undefined;
     
@@ -54,7 +53,7 @@ public class ClientRequestManager : RequestManager
 
         if (pendingReceive)
         {
-            ReceiveMessage(server);
+            ReceiveMessage(other);
             pendingReceive = false;
         }
 
@@ -86,7 +85,7 @@ public class ClientRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
-        server = newPlayer;
+        other = newPlayer;
         
         RequestRole(playerType);
     }
@@ -108,7 +107,7 @@ public class ClientRequestManager : RequestManager
     
     public override void SendMessage(MessageType _messageType, byte[] _message)
     {
-        SendMessage(_messageType, _message, server);
+        SendMessage(_messageType, _message, other);
     }
     #endregion
     #region Requests
@@ -122,8 +121,9 @@ public class ClientRequestManager : RequestManager
         }
         StartGameplay();
         PlayerType clientType= (PlayerType)_data[0];
+        self.playerType = clientType;
         PlayerType serverType = clientType+1%2;
-        server.playerType = serverType;
+        other.playerType = serverType;
         SafeSetTeam(clientType); //Nice conversion bro
         return true;
     }

@@ -73,7 +73,9 @@ public abstract class RequestManager : MonoBehaviour
         }
     }
 
-    public event Action<string, Client> SendChat;
+    public Client self = new(PlayerType.Undefined, null);
+    public Client other = new(PlayerType.Undefined, null);
+    public event Action<string> SendChat;
     protected virtual void Start()
     {
     }
@@ -93,10 +95,10 @@ public abstract class RequestManager : MonoBehaviour
     public virtual void AddClient(Socket _socket) { }
     public virtual void AddPendingReceive(Socket _socket) { }
 
-    public bool ReceiveChat(byte[] _message, Client _client)
+    public bool ReceiveChat(byte[] _message)
     {
-        string message = Encoding.ASCII.GetString(_message);
-        SendChat?.Invoke(message, _client);
+        string message = Encoding.UTF8.GetString(_message);
+        SendChat?.Invoke(message);
         return true;
     }
 
@@ -137,7 +139,7 @@ public abstract class RequestManager : MonoBehaviour
 
     public void RequestChat(string _message, Client _client = null)
     {
-        byte[] bytesMessage = Encoding.ASCII.GetBytes(_message);
+        byte[] bytesMessage = Encoding.UTF8.GetBytes(_message);
 
         if (_client == null)
         {
@@ -336,7 +338,7 @@ public abstract class RequestManager : MonoBehaviour
                 success &= HandleRoleAttribution(data, _client);
                 break;
             case MessageType.Chat:
-                success &= ReceiveChat(data, _client);
+                success &= ReceiveChat(data);
                 break;
             case MessageType.Win:
                 success &= HandleWin(data);

@@ -13,8 +13,6 @@ public class ServerRequestManager : RequestManager
     #region Members
     private List<Client> pendingClients = new();
 
-    private Client white;
-    private Client black;
     private List<Client> spectators = new();
 
     private ServerNetwork serverNetwork = new();
@@ -193,6 +191,9 @@ public class ServerRequestManager : RequestManager
         {
             attributedType = (PlayerType)UnityEngine.Random.Range(0, 1);
             PlayerType otherTeam = (PlayerType)(((byte)attributedType + 1) % 2);
+            self.playerType = otherTeam;
+            other = _client;
+            other.playerType = attributedType;
             StartGame();
             SafeSetTeam(otherTeam);
         }
