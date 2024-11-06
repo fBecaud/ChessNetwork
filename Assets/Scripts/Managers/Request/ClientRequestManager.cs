@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
@@ -7,9 +8,9 @@ public class ClientRequestManager : RequestManager
     #region Members
     private ClientNetwork clientNetwork;
     public PlayerType playerType = PlayerType.Undefined;
-    
+
     private static readonly Mutex sendMutex = new Mutex();
-    
+
     #region Threads members
 
     private static readonly Mutex pendingReceiveMutex = new Mutex();
@@ -74,12 +75,16 @@ public class ClientRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
-        RequestRole(playerType);
         other = newPlayer;
-        
+        StartCoroutine(WaitNextFrameAndrequestNicknameCoroutine());
+        RequestRole(playerType);
+    }
+    IEnumerator WaitNextFrameAndrequestNicknameCoroutine()
+    {
+        yield return new WaitForSeconds(0.5f);
         RequestNicknameAttribution(self.nickName);
     }
-    
+
     #endregion
     #region Message Handler
     public override void SendMessage(MessageType _messageType, byte[] _message)
@@ -97,12 +102,12 @@ public class ClientRequestManager : RequestManager
         if (_data.Length != 1)
         {
             Debug.LogWarning("Role attribution: Invalid data length");
-        return false;
+            return false;
         }
         StartGameplay();
-        PlayerType clientType= (PlayerType)_data[0];
+        PlayerType clientType = (PlayerType)_data[0];
         self.playerType = clientType;
-        PlayerType serverType = (PlayerType)(((byte)clientType+1)%2);
+        PlayerType serverType = (PlayerType)(((byte)clientType + 1) % 2);
         other.playerType = serverType;
         SafeSetTeam(clientType);
         return true;
@@ -113,7 +118,7 @@ public class ClientRequestManager : RequestManager
     {
         byte[] data = new byte[1];
         data[0] = (byte)_pType;
-        print("Asking for role: " +_pType.ToString());
+        print("Asking for role: " + _pType.ToString());
         SendMessage(MessageType.RoleAttribution, data);
     }
     public override void Disconnect()
