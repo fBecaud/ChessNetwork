@@ -14,7 +14,7 @@ public class Chat : MonoBehaviour
     private RequestManager requestManager;
     
     // Start is called before the first frame update
-    void Start()
+    void Awake()
     {
         requestManager = SceneSwapper.GetInstance().GetRequestManager();
     }
