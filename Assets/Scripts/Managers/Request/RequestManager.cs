@@ -324,7 +324,7 @@ public abstract class RequestManager : MonoBehaviour
     bool HandleDisconnection(Client _client)
     {
         //If spectator asks to win, nothing happens
-        if (_client.playerType == PlayerType.White || _client.playerType == PlayerType.White)
+        if (_client.playerType == PlayerType.White || _client.playerType == PlayerType.Black)
         {
             //Here could be a wait for reconnection
             _client.Socket.Disconnect(false);
