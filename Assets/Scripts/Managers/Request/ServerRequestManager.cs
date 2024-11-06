@@ -7,10 +7,13 @@ using System.Threading;
 using TMPro.Examples;
 using UnityEngine;
 using static ChessGameManager;
+using static RequestManager;
 
 public class ServerRequestManager : RequestManager
 {
     #region Members
+    [SerializeField]
+    float timeToRestart = 3f;
     private List<Client> pendingClients = new();
 
     private List<Client> spectators = new();
@@ -108,7 +111,7 @@ public class ServerRequestManager : RequestManager
         PlayerType pType = TeamToType(_team);
         foreach (var client in pendingClients)
         {
-            if(client.playerType == pType)
+            if (client.playerType == pType)
                 return client.nickName;
         }
         return "No client found";
@@ -139,7 +142,7 @@ public class ServerRequestManager : RequestManager
 
 
         if (_messageType == MessageType.Play
-            || _messageType == MessageType.Surrender 
+            || _messageType == MessageType.Surrender
             || _messageType == MessageType.Chat)
             SendToAllBut(request, _client);
         return request;
@@ -181,13 +184,18 @@ public class ServerRequestManager : RequestManager
         if (_data.Length != 1)
         {
             Debug.LogWarning("Role attribution: Invalid data length");
+            return false;
         }
         PlayerType requestedType = (PlayerType)_data[0];
+        return AttributeRoles(requestedType, _client);
+    }
+    private bool AttributeRoles(PlayerType _ptype, Client _client)
+    {
         PlayerType attributedType = PlayerType.Undefined;
 
         if (!IsGameStarted &&
-                (requestedType == PlayerType.Black
-                || requestedType == PlayerType.White))
+                (_ptype == PlayerType.Black
+                || _ptype == PlayerType.White))
         {
             attributedType = (PlayerType)UnityEngine.Random.Range(0, 2);
             PlayerType otherTeam = (PlayerType)(((byte)attributedType + 1) % 2);
@@ -200,7 +208,7 @@ public class ServerRequestManager : RequestManager
         else
             attributedType = PlayerType.Spectator;
 
-        for(int i = 0; i < pendingClients.Count; i++)
+        for (int i = 0; i < pendingClients.Count; i++)
             if (pendingClients[i].Socket == _client.Socket)
             {
                 pendingClients[i].playerType = attributedType;
@@ -209,6 +217,21 @@ public class ServerRequestManager : RequestManager
         SendRoleAttribution(attributedType, _client);
         StartCoroutine(WaitForGameStartAndSendPlayPrevious(_client));
         return true;
+    }
+
+    protected override bool HandleWin(byte[] _team)
+    {
+        bool success = base.HandleWin(_team);
+        if (success)
+        {
+            WaitForRestart(timeToRestart);
+        }
+        return success;
+    }
+    IEnumerator WaitForRestart(float _duration)
+    {
+        yield return new WaitForSeconds(_duration);
+        AttributeRoles(PlayerType.White, other);
     }
     #endregion
     #region Sender

@@ -232,12 +232,7 @@ public partial class ChessGameManager : MonoBehaviour
         isGameEnded = true;
         StartCoroutine(WaitForRestart(3f));
     }
-    IEnumerator WaitForRestart(float _duration)
-    {
-        yield return new WaitForSeconds(_duration);
-        PrepareGame(false);
-        UpdatePieces();
-    }
+
     // used to instantiate newly promoted queen
     private void AddQueenAtPos(int pos)
     {

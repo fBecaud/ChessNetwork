@@ -112,15 +112,7 @@ public class ClientRequestManager : RequestManager
     #endregion
     #region Requests
     #region Handler
-    protected override bool HandleWin(byte[] _team)
-    {
-        bool success = base.HandleWin(_team);
-        if (success)
-        {
-            RequestRole(playerType);
-        }
-        return success;
-    }
+
     public override bool HandleRoleAttribution(byte[] _data, Client _)
     {
         if (_data.Length != 1)
