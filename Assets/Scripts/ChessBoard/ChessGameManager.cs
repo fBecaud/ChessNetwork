@@ -35,6 +35,8 @@ public partial class ChessGameManager : MonoBehaviour
     private static int BOARD_SIZE = 8;
     private int pieceLayerMask;
     private int boardLayerMask;
+    private bool isGameEnded = true;
+
 
     public List<Move> moves = new List<Move>();
     #region Enums
@@ -166,6 +168,7 @@ public partial class ChessGameManager : MonoBehaviour
     public void PrepareGame(bool resetScore = true)
     {
         moves.Clear();
+        isGameEnded = false;
         chessAI = ChessAI.Instance;
         // Start game
         boardState.Reset();
@@ -226,7 +229,8 @@ public partial class ChessGameManager : MonoBehaviour
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
         requestManager.RequestWin(_winner);
-        WaitForRestart(3f);
+        isGameEnded = true;
+        StartCoroutine(WaitForRestart(3f));
     }
     IEnumerator WaitForRestart(float _duration)
     {
@@ -426,7 +430,7 @@ public partial class ChessGameManager : MonoBehaviour
 
     void UpdatePlayerTurn()
     {
-        if (!IsPlayerTurn())
+        if (!IsPlayerTurn() || isGameEnded)
             return;
         if (Input.GetMouseButton(0))
         {
