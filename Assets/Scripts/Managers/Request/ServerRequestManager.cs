@@ -93,7 +93,7 @@ public class ServerRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
-        RequestNicknameAttribution(self.nickName);
+        RequestNicknameAttribution(self.nickName, newPlayer);
         pendingClients.Add(newPlayer);
     }
     //Returns the nickname of the first corresponding client

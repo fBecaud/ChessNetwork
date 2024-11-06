@@ -297,13 +297,16 @@ public abstract class RequestManager : MonoBehaviour
     bool Surrender(byte[] _team)
     {
         ChessGameManager.EChessTeam team = (ChessGameManager.EChessTeam)_team[0];
+        ChessGameManager.EChessTeam winner;
         //If spectator asks to surrender, nothing happens
-        if (team == ChessGameManager.EChessTeam.None)
-            return false;
-        else if (team == ChessGameManager.EChessTeam.White)
-            chessGameManager.EndGame(ChessGameManager.EChessTeam.Black);
+
+        if (team == ChessGameManager.EChessTeam.White)
+            winner = ChessGameManager.EChessTeam.Black;
         else if (team == ChessGameManager.EChessTeam.Black)
-            chessGameManager.EndGame(ChessGameManager.EChessTeam.White);
+            winner = ChessGameManager.EChessTeam.White;
+        else
+            return false;
+        RequestWin(winner);
         print("Player " + TeamToString(team) + " asks for Surrender");
         return true;
     }
@@ -351,6 +354,9 @@ public abstract class RequestManager : MonoBehaviour
                 break;
             case MessageType.Chat:
                 success &= HandleChat(data);
+                break;
+            case MessageType.Disconnection:
+                success &= HandleDisconnection(_client);
                 break;
             case MessageType.Win:
                 success &= HandleWin(data);
