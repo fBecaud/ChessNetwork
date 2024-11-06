@@ -295,7 +295,7 @@ public abstract class RequestManager : MonoBehaviour
         print("Player " + TeamToString(team) + " asks for Surrender");
         return true;
     }
-    bool HandleWin(byte[] _team)
+    virtual protected bool HandleWin(byte[] _team)
     {
         ChessGameManager.EChessTeam team = (ChessGameManager.EChessTeam)_team[0];
         //If spectator asks to win, nothing happens

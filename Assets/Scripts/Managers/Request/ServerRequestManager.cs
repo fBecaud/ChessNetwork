@@ -209,7 +209,6 @@ public class ServerRequestManager : RequestManager
         StartCoroutine(WaitForGameStartAndSendPlayPrevious(_client));
         return true;
     }
-
     #endregion
     #region Sender
     private IEnumerator WaitForGameStartAndSendPlayPrevious(Client _client)
