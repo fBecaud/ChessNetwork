@@ -5,6 +5,11 @@
 The goal of this project is to apprehend the principle of basic network by using Sockets in Unity.
 We had the opportunity to create a server-client solution than can both host and join a game.
 
+## Instruction
+
+This projet only work in lan with ethernet. Be sure to play on the same wifi as your ennemy.
+There are no particular controls exept the mouse.
+
 
 # Functionalities    
 
