@@ -93,10 +93,17 @@ public abstract class RequestManager : MonoBehaviour
     public virtual void AddClient(Socket _socket) { }
     public virtual void AddPendingReceive(Socket _socket) { }
 
-    public bool ReceiveChat(byte[] _message)
+    public bool HandleChat(byte[] _message)
     {
         string message = Encoding.UTF8.GetString(_message);
         SendChat?.Invoke(message);
+        return true;
+    }
+
+    public bool HandleNicknameAttribution(byte[] _nickname)
+    {
+        string nickName = Encoding.UTF8.GetString(_nickname);
+        other.nickName = nickName;
         return true;
     }
 
@@ -145,6 +152,18 @@ public abstract class RequestManager : MonoBehaviour
             return;
         }
         SendMessage(MessageType.Chat, bytesMessage, _client);
+    }
+
+    public void RequestNicknameAttribution(string _nickname, Client _client = null)
+    {
+        byte[] bytesMessage = Encoding.UTF8.GetBytes(_nickname);
+
+        if (_client == null)
+        {
+            SendMessage(MessageType.NickNameAttribution, bytesMessage);
+            return;
+        }
+        SendMessage(MessageType.NickNameAttribution, bytesMessage, _client);
     }
 
     protected byte[] CreateRequest(MessageType _messageType, byte[] _message)
@@ -338,10 +357,13 @@ public abstract class RequestManager : MonoBehaviour
                 success &= HandleRoleAttribution(data, _client);
                 break;
             case MessageType.Chat:
-                success &= ReceiveChat(data);
+                success &= HandleChat(data);
                 break;
             case MessageType.Win:
                 success &= HandleWin(data);
+                break;
+            case MessageType.NickNameAttribution:
+                success &= HandleNicknameAttribution(data);
                 break;
             default:
                 success &= ProcessRequestInternal(_messageType, data, _client);

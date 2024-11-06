@@ -68,7 +68,7 @@ namespace Managers
 
             }
 
-            requestManager.self.nickName = Nickname;
+            if (requestManager != null) requestManager.self.nickName = Nickname;
         }
 
         public static bool IsAlreadyLoaded(string _sceneName)
