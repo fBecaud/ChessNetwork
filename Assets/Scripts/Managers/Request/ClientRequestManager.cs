@@ -121,7 +121,10 @@ public class ClientRequestManager : RequestManager
         return false;
         }
         StartGameplay();
-        SafeSetTeam((PlayerType)_data[0]); //Nice conversion bro
+        PlayerType clientType= (PlayerType)_data[0];
+        PlayerType serverType = clientType+1%2;
+        server.playerType = serverType;
+        SafeSetTeam(clientType); //Nice conversion bro
         return true;
     }
     #endregion
