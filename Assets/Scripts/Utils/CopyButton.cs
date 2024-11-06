@@ -1,9 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
 using System.Net;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class CopyButton : MonoBehaviour
 {

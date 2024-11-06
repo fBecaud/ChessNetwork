@@ -4,10 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
 using System.Threading;
-using TMPro.Examples;
 using UnityEngine;
 using static ChessGameManager;
-using static RequestManager;
 
 public class ServerRequestManager : RequestManager
 {
@@ -93,14 +91,6 @@ public class ServerRequestManager : RequestManager
     {
         Client newPlayer;
 
-        // if (_game.isStarted)
-        /* {
-            newPlayer = new Player(PlayerType.Spectator, _socket);
-            spectators.Add(newPlayer);
-            pendingPlayer.Add(newPlayer);
-            return;
-        } */
-
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
         pendingClients.Add(newPlayer);
@@ -137,9 +127,7 @@ public class ServerRequestManager : RequestManager
     {
         byte[] request = base.ReadMessage(ref _messageType, _client);
 
-        //Test request
-        //if (request.IsValid())
-
+        //TODO: if want to continue this project Test request here
 
         if (_messageType == MessageType.Play
             || _messageType == MessageType.Surrender
@@ -161,22 +149,7 @@ public class ServerRequestManager : RequestManager
 
     #region Requests
     #region Handler
-    /*
-    public override bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client)
-    {
-        bool success = true; // Can be replaced by several returns
-        switch (_messageType)
-        {
-            case MessageType.RoleAttribution:
-                success &= HandleRoleAttribution(data, _client);
-                break;
-            
-            default:
-                break;
-        }
-        return success;
-    }
-    */
+
     public override bool HandleRoleAttribution(byte[] _data, Client _client)
     {
         Console.WriteLine("Role attribution request received");

@@ -1,11 +1,6 @@
-using Managers;
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class ClientRequestManager : RequestManager
 {
@@ -75,14 +70,6 @@ public class ClientRequestManager : RequestManager
     {
         Client newPlayer;
 
-        // if (_game.isStarted)
-        /* {
-            newPlayer = new Player(PlayerType.Spectator, _socket);
-            spectators.Add(newPlayer);
-            pendingPlayer.Add(newPlayer);
-            return;
-        } */
-
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
         other = newPlayer;
@@ -92,19 +79,6 @@ public class ClientRequestManager : RequestManager
     
     #endregion
     #region Message Handler
-    /*
-    public override bool ProcessRequestInternal(MessageType _messageType, byte[] data, Client _client)
-    {
-        bool success = true; // Can be replaced by several returns
-        switch (_messageType)
-        {
-            default:
-                break;
-        }
-        return success;
-    }
-    */
-    
     public override void SendMessage(MessageType _messageType, byte[] _message)
     {
         SendMessage(_messageType, _message, other);

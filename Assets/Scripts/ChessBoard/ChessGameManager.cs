@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
-using System.Collections;
+using Managers;
 
 /*
  * This singleton manages the whole chess game
@@ -232,7 +232,15 @@ public partial class ChessGameManager : MonoBehaviour
         requestManager.RequestWin(_winner);
         isGameEnded = true;
     }
-
+    public void Surrender()
+    {
+        requestManager.RequestSurrender();
+    }
+    public void QuitGame()
+    {
+        requestManager.RequestDisconnection();
+        SceneSwapper.ChangeScene("MainMenu");
+    }
     // used to instantiate newly promoted queen
     private void AddQueenAtPos(int pos)
     {

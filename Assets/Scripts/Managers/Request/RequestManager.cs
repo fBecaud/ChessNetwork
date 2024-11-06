@@ -1,19 +1,12 @@
 using Managers;
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
-using UnityEditor.PackageManager;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
-using UnityEngine.Scripting.APIUpdating;
 using static ChessGameManager;
-using static RequestManager;
-using Random = UnityEngine.Random;
 
 public abstract class RequestManager : MonoBehaviour
 {
@@ -194,8 +187,6 @@ public abstract class RequestManager : MonoBehaviour
         return "None";
     }
     public abstract bool HandleRoleAttribution(byte[] _data, Client _client);
-    //public abstract bool HandleNickNameAttribution(byte[] _data, Client _client);
-
 
     //Set Team client side
     private void SetTeam(PlayerType _pType)
@@ -335,6 +326,7 @@ public abstract class RequestManager : MonoBehaviour
         if (_client.playerType == PlayerType.White || _client.playerType == PlayerType.White)
         {
             //Here could be a wait for reconnection
+            _client.Socket.Disconnect(false);
             SceneSwapper.ChangeScene("MainMenu");
             return true;
         }
@@ -399,10 +391,10 @@ public abstract class RequestManager : MonoBehaviour
 
         SendMessage(MessageType.Win, data);
     }
-    public void RequestDisconnection(Client _client)
+    public void RequestDisconnection()
     {
         byte[] data = new byte[0];
-        print(_client.nickName + " has been disconnected !");
+        print(self.nickName + " has been disconnected !");
 
         SendMessage(MessageType.Disconnection, data);
     }

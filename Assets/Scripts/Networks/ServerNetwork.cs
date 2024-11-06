@@ -22,9 +22,6 @@ public class ServerNetwork : Network
         IPHostEntry ip = Dns.GetHostEntry(host);
         IPAddress chosenIP = Get1stIPv4(ip);
         
-        //IPHostEntry ip = Dns.GetHostEntry("localhost");
-        //IPAddress chosenIP = ip.AddressList[1];
-
         Debug.Log(chosenIP.ToString());
 
         localEP = new IPEndPoint(chosenIP, port);

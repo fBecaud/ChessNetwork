@@ -1,5 +1,4 @@
 
-using Managers;
 using System;
 using System.Net;
 using System.Net.Sockets;
@@ -16,7 +15,6 @@ public class ClientNetwork : Network
 
     private void Start()
     {
-        //Connect("localhost");
     }
 
      public void Connect(string IP)
@@ -26,9 +24,6 @@ public class ClientNetwork : Network
         IPAddress chosenIP = Get1stIPv4(ip);
         Console.WriteLine(chosenIP.ToString()); 
         
-        //IPHostEntry ip = Dns.GetHostEntry("localhost");
-        //IPAddress chosenIP = ip.AddressList[1];
-            
         serverEP = new IPEndPoint(chosenIP, port);
         socket = new Socket(chosenIP.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 

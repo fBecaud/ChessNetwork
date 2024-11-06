@@ -1,8 +1,5 @@
-using System.Collections;
-using System.Collections.Generic;
 using Managers;
 using TMPro;
-using Unity.Properties;
 using UnityEngine;
 
 public class SendNickname : MonoBehaviour
