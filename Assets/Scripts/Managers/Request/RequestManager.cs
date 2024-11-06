@@ -60,7 +60,6 @@ public abstract class RequestManager : MonoBehaviour
     {
         public Socket Socket;
         public PlayerType playerType;
-        public string IP;
         public string nickName;
         public ReceiveWrapper wrapper;
 
@@ -68,7 +67,6 @@ public abstract class RequestManager : MonoBehaviour
         {
             Socket = _socket;
             playerType = _playerType;
-            IP = _socket.LocalEndPoint.ToString();
             wrapper = null;
         }
     }
@@ -308,6 +306,7 @@ public abstract class RequestManager : MonoBehaviour
         else if (team == ChessGameManager.EChessTeam.Black)
             GUIManager.Instance.DisplayWinner(TeamToString(team));
         print("Player " + TeamToString(team) + " has won");
+        IsGameStarted = false;
         return true;
     }
     bool HandleDisconnection(Client _client)

@@ -133,7 +133,7 @@ public class ClientRequestManager : RequestManager
         self.playerType = clientType;
         PlayerType serverType = clientType+1%2;
         other.playerType = serverType;
-        SafeSetTeam(clientType); //Nice conversion bro
+        SafeSetTeam(clientType);
         return true;
     }
     #endregion
