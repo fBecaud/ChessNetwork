@@ -230,7 +230,6 @@ public partial class ChessGameManager : MonoBehaviour
             OnScoreUpdated(scores[0], scores[1]);
         requestManager.RequestWin(_winner);
         isGameEnded = true;
-        StartCoroutine(WaitForRestart(3f));
     }
 
     // used to instantiate newly promoted queen
