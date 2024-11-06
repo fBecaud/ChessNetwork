@@ -8,6 +8,8 @@ public class ClientRequestManager : RequestManager
     private ClientNetwork clientNetwork;
     public PlayerType playerType = PlayerType.Undefined;
     
+    private static readonly Mutex sendMutex = new Mutex();
+    
     #region Threads members
 
     private static readonly Mutex pendingReceiveMutex = new Mutex();
@@ -72,17 +74,19 @@ public class ClientRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
-        RequestNicknameAttribution(self.nickName);
+        RequestRole(playerType);
         other = newPlayer;
         
-        RequestRole(playerType);
+        RequestNicknameAttribution(self.nickName);
     }
     
     #endregion
     #region Message Handler
     public override void SendMessage(MessageType _messageType, byte[] _message)
     {
+        sendMutex.WaitOne();
         SendMessage(_messageType, _message, other);
+        sendMutex.ReleaseMutex();
     }
     #endregion
     #region Requests
