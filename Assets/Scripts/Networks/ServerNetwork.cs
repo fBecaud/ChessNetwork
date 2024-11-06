@@ -21,7 +21,7 @@ public class ServerNetwork : Network
         // Getting ip address using host name 
         IPHostEntry ip = Dns.GetHostEntry(host);
         IPAddress chosenIP = Get1stIPv4(ip);
-        
+
         Debug.Log(chosenIP.ToString());
 
         localEP = new IPEndPoint(chosenIP, port);
@@ -69,6 +69,11 @@ public class ServerNetwork : Network
     {
         if (acceptThread != null)
             acceptThread.Abort();
+    }
+    public void DisconnectServer()
+    {
+        StopThread();
+        Network.Disconnect(socket);
     }
 
     private void OnDestroy()

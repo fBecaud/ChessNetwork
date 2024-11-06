@@ -330,7 +330,7 @@ public abstract class RequestManager : MonoBehaviour
         if (_client.playerType == PlayerType.White || _client.playerType == PlayerType.Black)
         {
             //Here could be a wait for reconnection
-            _client.Socket.Disconnect(false);
+            Network.Disconnect(_client.Socket);
             SceneSwapper.ChangeScene("MainMenu");
             return true;
         }
@@ -402,10 +402,10 @@ public abstract class RequestManager : MonoBehaviour
     {
         byte[] data = new byte[0];
         print(self.nickName + " has been disconnected !");
-
         SendMessage(MessageType.Disconnection, data);
+        Disconnect();
     }
-
+    public abstract void Disconnect();
     #endregion
 
 

@@ -108,6 +108,12 @@ public class ServerRequestManager : RequestManager
         return "No client found";
 
     }
+    public override void Disconnect()
+    {
+        foreach (var client in pendingClients)
+            Network.Disconnect(client.Socket);
+        serverNetwork.DisconnectServer();
+    }
     //Start Game server side
     protected void StartGame()
     {
@@ -174,7 +180,9 @@ public class ServerRequestManager : RequestManager
             attributedType = (PlayerType)UnityEngine.Random.Range(0, 2);
             PlayerType otherTeam = (PlayerType)(((byte)attributedType + 1) % 2);
             self.playerType = otherTeam;
+            string nickname = other.nickName;
             other = _client;
+            other.nickName = nickname;
             other.playerType = attributedType;
             StartGame();
             SafeSetTeam(otherTeam);

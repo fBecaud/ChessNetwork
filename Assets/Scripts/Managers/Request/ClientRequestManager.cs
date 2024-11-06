@@ -112,6 +112,11 @@ public class ClientRequestManager : RequestManager
         print("Asking for role: " +_pType.ToString());
         SendMessage(MessageType.RoleAttribution, data);
     }
+    public override void Disconnect()
+    {
+        Network.Disconnect(other.Socket);
+    }
+
     #endregion
     #endregion
 }
