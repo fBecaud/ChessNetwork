@@ -310,6 +310,7 @@ public partial class ChessGameManager : MonoBehaviour
             OnPlayerTurn(teamTurn == EChessTeam.White);
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
+        UpdatePieces();
     }
 
     void Update()
