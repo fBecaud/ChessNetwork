@@ -38,6 +38,11 @@ public class Chat : MonoBehaviour
     {
         textMesh.text += "\n" + _nickname + " : " + _message;
     }
+    
+    public void AddMessage(string _message)
+    {
+        textMesh.text += "\n" + _message;
+    }
 
     // Update is called once per frame
     void Update()
@@ -48,7 +53,7 @@ public class Chat : MonoBehaviour
                 return;
             
             AddMessage(inputField.text, "You");
-            requestManager.RequestChat(inputField.text);
+            requestManager.RequestChat(requestManager.self.nickName + " : " + inputField.text);
             inputField.text = "";
         }
     }
