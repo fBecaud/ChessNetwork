@@ -72,10 +72,10 @@ public class ClientRequestManager : RequestManager
 
         newPlayer = new Client(PlayerType.Undefined, _socket);
         newPlayer.wrapper = new ReceiveWrapper(this, _socket);
+        RequestRole(playerType);
         RequestNicknameAttribution(self.nickName);
         other = newPlayer;
         
-        RequestRole(playerType);
     }
     
     #endregion
