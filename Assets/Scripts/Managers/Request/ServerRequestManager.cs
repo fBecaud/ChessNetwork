@@ -189,7 +189,7 @@ public class ServerRequestManager : RequestManager
                 (requestedType == PlayerType.Black
                 || requestedType == PlayerType.White))
         {
-            attributedType = (PlayerType)UnityEngine.Random.Range(0, 1);
+            attributedType = (PlayerType)UnityEngine.Random.Range(0, 2);
             PlayerType otherTeam = (PlayerType)(((byte)attributedType + 1) % 2);
             self.playerType = otherTeam;
             other = _client;
