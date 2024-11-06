@@ -73,7 +73,7 @@ namespace Managers
 
         public static bool IsAlreadyLoaded(string _sceneName)
         {
-            return UnityEngine.SceneManagement.SceneManager.GetActiveScene() != UnityEngine.SceneManagement.SceneManager.GetSceneByName(_sceneName);
+            return UnityEngine.SceneManagement.SceneManager.GetActiveScene() == UnityEngine.SceneManagement.SceneManager.GetSceneByName(_sceneName);
         }
         public static void ChangeScene(string _sceneName)
         {
