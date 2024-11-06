@@ -58,7 +58,7 @@ public abstract class RequestManager : MonoBehaviour
         public Socket Socket;
         public PlayerType playerType;
         public string IP;
-        public string NickName;
+        public string nickName;
         public ReceiveWrapper wrapper;
 
         public Client(PlayerType _playerType, Socket _socket)

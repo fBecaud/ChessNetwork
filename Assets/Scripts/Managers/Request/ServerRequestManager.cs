@@ -111,7 +111,7 @@ public class ServerRequestManager : RequestManager
         foreach (var client in pendingClients)
         {
             if(client.playerType == pType)
-                return client.nickname;
+                return client.nickName;
         }
         return "No client found";
 
