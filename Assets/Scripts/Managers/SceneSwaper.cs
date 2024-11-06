@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Managers
 {
@@ -23,6 +24,7 @@ namespace Managers
         private Network network;
         private RequestManager requestManager;
         private GameType currentGameType = GameType.None;
+        public string Nickname = "";
 
         public enum GameType
         {
@@ -66,7 +68,7 @@ namespace Managers
 
             }
 
-
+            requestManager.self.nickName = Nickname;
         }
 
         public static void ChangeScene(string _sceneName)
