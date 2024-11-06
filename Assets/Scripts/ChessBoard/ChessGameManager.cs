@@ -230,14 +230,8 @@ public partial class ChessGameManager : MonoBehaviour
             OnScoreUpdated(scores[0], scores[1]);
         requestManager.RequestWin(_winner);
         isGameEnded = true;
-        StartCoroutine(WaitForRestart(3f));
     }
-    IEnumerator WaitForRestart(float _duration)
-    {
-        yield return new WaitForSeconds(_duration);
-        PrepareGame(false);
-        UpdatePieces();
-    }
+
     // used to instantiate newly promoted queen
     private void AddQueenAtPos(int pos)
     {
