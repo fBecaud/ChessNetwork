@@ -10,25 +10,24 @@ public class ClientNetwork : Network
 {
     [SerializeField] private ClientRequestManager requestManager;
     private Thread connectThread;
-    public SceneSwapper.GameType type;
     public ClientNetwork()
     {
     }
 
     private void Start()
     {
-        Connect("localhost");
+        //Connect("localhost");
     }
 
      public void Connect(string IP)
     {
         // Getting ip address using host name 
         IPHostEntry ip = Dns.GetHostEntry(IP);
-        //IPHostEntry ip = Dns.GetHostEntry("localhost");
-        //IPAddress chosenIP = ip.AddressList[1];
-        
         IPAddress chosenIP = Get1stIPv4(ip);
         Console.WriteLine(chosenIP.ToString()); 
+        
+        //IPHostEntry ip = Dns.GetHostEntry("localhost");
+        //IPAddress chosenIP = ip.AddressList[1];
             
         serverEP = new IPEndPoint(chosenIP, port);
         socket = new Socket(chosenIP.AddressFamily, SocketType.Stream, ProtocolType.Tcp);

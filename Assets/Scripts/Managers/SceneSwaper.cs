@@ -27,7 +27,6 @@ namespace Managers
         {
             Server,
             Client,
-            Spectator,
             None
         }
 
@@ -60,12 +59,6 @@ namespace Managers
                     break;
 
                 case GameType.Client:
-                case GameType.Spectator:
-                    if (currentGameType == GameType.Client)
-                        clientPrefab.GetComponent<ClientNetwork>().type = GameType.Client;
-                    else if (currentGameType == GameType.Spectator)
-                        clientPrefab.GetComponent<ClientNetwork>().type = GameType.Spectator;
-
                     instantiatePrefab = Instantiate(clientPrefab, transform);
                     network = instantiatePrefab.GetComponent<ClientNetwork>();
                     requestManager = instantiatePrefab.GetComponent<ClientRequestManager>();

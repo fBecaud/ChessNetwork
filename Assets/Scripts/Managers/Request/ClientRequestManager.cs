@@ -128,8 +128,8 @@ public class ClientRequestManager : RequestManager
     #region Sender
     public void RequestRole(PlayerType _pType)
     {
-        byte[] data = new byte[2];
-        data = BitConverter.GetBytes((byte)_pType);
+        byte[] data = new byte[1];
+        data[0] = (byte)_pType;
         print("Asking for role: " +_pType.ToString());
         SendMessage(MessageType.RoleAttribution, data);
     }

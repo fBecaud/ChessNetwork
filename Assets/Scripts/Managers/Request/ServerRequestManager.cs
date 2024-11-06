@@ -167,11 +167,11 @@ public class ServerRequestManager : RequestManager
     {
         Console.WriteLine("Role attribution request received");
 
-        if (_data.Length != 2)
+        if (_data.Length != 1)
         {
             Debug.LogWarning("Role attribution: Invalid data length");
         }
-        PlayerType requestedType = (PlayerType)BitConverter.ToUInt16(_data);
+        PlayerType requestedType = (PlayerType)_data[0];
         PlayerType attributedType = PlayerType.Undefined;
 
         if (!IsGameStarted &&
