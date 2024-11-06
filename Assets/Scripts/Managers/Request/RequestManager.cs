@@ -321,6 +321,9 @@ public abstract class RequestManager : MonoBehaviour
             case MessageType.Chat:
                 success &= ReceiveChat(data, _client);
                 break;
+            case MessageType.Win:
+                success &= HandleWin(data);
+                break;
             default:
                 success &= ProcessRequestInternal(_messageType, data, _client);
                 break;
