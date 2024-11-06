@@ -219,12 +219,12 @@ public class ServerRequestManager : RequestManager
         return true;
     }
 
-    protected override bool HandleWin(byte[] _team)
+    override protected bool HandleWin(byte[] _team)
     {
         bool success = base.HandleWin(_team);
         if (success)
         {
-            WaitForRestart(timeToRestart);
+            StartCoroutine(WaitForRestart(timeToRestart));
         }
         return success;
     }
