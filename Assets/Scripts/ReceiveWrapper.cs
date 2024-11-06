@@ -41,7 +41,7 @@ public class ReceiveWrapper
         while (Thread.CurrentThread.IsAlive && socket.Connected)
         {
             if (pendingReceiveLastMessage)
-                return;
+                continue;
             
             byte[] signatureBytes = new byte[RequestManager.SIGNATURE_SIZE];
             
@@ -55,7 +55,7 @@ public class ReceiveWrapper
             }
             
             requestManager.AddPendingReceive(socket);
-            pendingReceiveLastMessage = true;
+            PauseReceive();
         }
     }
 

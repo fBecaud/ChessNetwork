@@ -51,17 +51,17 @@ public abstract class RequestManager : MonoBehaviour
     }
     #endregion
 
-    public struct Client
+    public class Client
     {
         public Socket Socket;
-        public PlayerType PlayerType;
+        public PlayerType playerType;
         public string IP;
         public ReceiveWrapper wrapper;
 
         public Client(PlayerType _playerType, Socket _socket)
         {
             Socket = _socket;
-            PlayerType = _playerType;
+            playerType = _playerType;
             IP = _socket.LocalEndPoint.ToString();
             wrapper = null;
         }
@@ -264,7 +264,7 @@ public abstract class RequestManager : MonoBehaviour
         switch (_messageType)
         {
             case MessageType.Play:
-                success &= PlayMove(data, _client.PlayerType);
+                success &= PlayMove(data, _client.playerType);
                 break;
             case MessageType.Surrender:
                 success &= Surrender(data);

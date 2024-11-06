@@ -186,6 +186,12 @@ public class ServerRequestManager : RequestManager
         else
             attributedType = PlayerType.Spectator;
 
+        for(int i = 0; i < pendingClients.Count; i++)
+            if (pendingClients[i].Socket == _client.Socket)
+            {
+                pendingClients[i].playerType = attributedType;
+                break;
+            }
         SendRoleAttribution(attributedType, _client);
         StartCoroutine(WaitForGameStartAndSendPlayPrevious(_client));
         return true;
@@ -209,8 +215,10 @@ public class ServerRequestManager : RequestManager
 
         byte[] data = new byte[0];
         foreach (ChessGameManager.Move move in chessGameManager.moves)
-            data.Concat(BitConverter.GetBytes((ushort)move.from));
+            data.Concat(BitConverter.GetBytes((ushort)move.from)).Concat(BitConverter.GetBytes((ushort)move.to));
 
+        if (data.Length < 2)
+            return;
         print("Sending move list replay");
         SendMessage(MessageType.PlayPrevious, data, _client);
     }
