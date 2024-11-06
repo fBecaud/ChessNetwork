@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -42,7 +43,8 @@ public abstract class RequestManager : MonoBehaviour
         Play,
         PlayPrevious,
         Chat,
-        Win
+        Win,
+        Disconnection
     }
 
     public enum PlayerType : byte
@@ -264,7 +266,7 @@ public abstract class RequestManager : MonoBehaviour
         chessGameManager.PlayTurn(move);
         chessGameManager.moves.Add(move);
         chessGameManager.UpdatePieces();
-        print("Player " + TeamToString(_team) + " asks for move " + _move.ToString() +" !");
+        print("Player " + TeamToString(_team) + " asks for move " + _move.ToString() + " !");
 
         return true;
     }
@@ -306,6 +308,18 @@ public abstract class RequestManager : MonoBehaviour
         print("Player " + TeamToString(team) + " has won");
         return true;
     }
+    bool HandleDisconnection(Client _client)
+    {
+        //If spectator asks to win, nothing happens
+        if (_client.playerType == PlayerType.White || _client.playerType == PlayerType.White)
+        {
+            //Here could be a wait for reconnection
+            SceneSwapper.ChangeScene("MainMenu");
+            return true;
+        }
+        else
+            return false;
+    }
 
     public bool ProcessRequest(MessageType _messageType, byte[] data, Client _client)
     {
@@ -338,7 +352,7 @@ public abstract class RequestManager : MonoBehaviour
 
     public void RequestMove(ChessGameManager.Move _move)
     {
-        byte[] data =new byte[2];
+        byte[] data = new byte[2];
         data[0] = (byte)_move.from;
         data[1] = (byte)_move.to;
         print("Asking for move " + _move.ToString() + " !");
@@ -357,9 +371,16 @@ public abstract class RequestManager : MonoBehaviour
     {
         byte[] data = new byte[1];
         data[0] = (byte)_winner;
-        print("Asking for victory for " + (_winner== EChessTeam.White? "White": "Black") + " !");
+        print("Asking for victory for " + (_winner == EChessTeam.White ? "White" : "Black") + " !");
 
         SendMessage(MessageType.Win, data);
+    }
+    public void RequestDisconnection(Client _client)
+    {
+        byte[] data = new byte[0];
+        print(_client.nickName + " has been disconnected !");
+
+        SendMessage(MessageType.Disconnection, data);
     }
 
     #endregion
