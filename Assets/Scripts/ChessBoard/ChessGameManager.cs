@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
+using Managers;
 
 /*
  * This singleton manages the whole chess game
@@ -14,7 +15,8 @@ public partial class ChessGameManager : MonoBehaviour
 
     #region Singleton
     static ChessGameManager instance = null;
-    public static ChessGameManager Instance {
+    public static ChessGameManager Instance
+    {
         get
         {
             if (instance == null)
@@ -23,6 +25,7 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
     #endregion
+    public RequestManager requestManager;
 
     [SerializeField]
     private bool isAIEnabled = true;
@@ -32,7 +35,10 @@ public partial class ChessGameManager : MonoBehaviour
     private static int BOARD_SIZE = 8;
     private int pieceLayerMask;
     private int boardLayerMask;
+    private bool isGameEnded = true;
 
+
+    public List<Move> moves = new List<Move>();
     #region Enums
     public enum EPieceType : uint
     {
@@ -46,7 +52,7 @@ public partial class ChessGameManager : MonoBehaviour
         None
     }
 
-    public enum EChessTeam
+    public enum EChessTeam : byte
     {
         White = 0,
         Black,
@@ -113,6 +119,23 @@ public partial class ChessGameManager : MonoBehaviour
         {
             return move1.from != move2.from || move1.to != move2.to;
         }
+        public string StringFrom()
+        {
+            char line = (char)('A' + (char)(from % BOARD_SIZE));
+            char column = (char)('1' + (char)(from / BOARD_SIZE));
+            return string.Concat(line, column);
+
+        }
+        public string StringTo()
+        {
+            char line = (char)('A' + (char)(to % BOARD_SIZE));
+            char column = (char)('1' + (char)(to / BOARD_SIZE));
+            return string.Concat(line, column);
+        }
+        public override string ToString()
+        {
+            return "from " + StringFrom() + " to " + StringTo();
+        }
     }
 
     #endregion
@@ -123,6 +146,8 @@ public partial class ChessGameManager : MonoBehaviour
     public BoardState GetBoardState() { return boardState; }
 
     EChessTeam teamTurn;
+    EChessTeam playerTeam = EChessTeam.None;
+
 
     List<uint> scores;
 
@@ -132,13 +157,22 @@ public partial class ChessGameManager : MonoBehaviour
     public delegate void ScoreUpdateEvent(uint whiteScore, uint blackScore);
     public event ScoreUpdateEvent OnScoreUpdated = null;
 
+    public void SetTeam(EChessTeam _playerTeam = EChessTeam.White)
+    {
+        playerTeam = _playerTeam;
+    }
+    public EChessTeam GetTeam()
+    {
+        return playerTeam;
+    }
     public void PrepareGame(bool resetScore = true)
     {
+        moves.Clear();
+        isGameEnded = false;
         chessAI = ChessAI.Instance;
-
         // Start game
         boardState.Reset();
-
+        GUIManager.Instance.HideWinner();
         teamTurn = EChessTeam.White;
         if (scores == null)
         {
@@ -152,12 +186,20 @@ public partial class ChessGameManager : MonoBehaviour
             scores.Add(0);
             scores.Add(0);
         }
+        {
+            // remove extra piece instances if pawn promotions occured
+            if (teamPiecesArray[0] != null)
+                teamPiecesArray[0].ClearPromotedPieces();
+            if (teamPiecesArray[1] != null)
+                teamPiecesArray[1].ClearPromotedPieces();
+        }
     }
 
     public void PlayTurn(Move move)
     {
         if (boardState.IsValidMove(teamTurn, move))
         {
+            moves.Add(move);
             BoardState.EMoveResult result = boardState.PlayUnsafeMove(move);
             if (result == BoardState.EMoveResult.Promotion)
             {
@@ -169,14 +211,7 @@ public partial class ChessGameManager : MonoBehaviour
             if (boardState.DoesTeamLose(otherTeam))
             {
                 // increase score and reset board
-                scores[(int)teamTurn]++;
-                if (OnScoreUpdated != null)
-                    OnScoreUpdated(scores[0], scores[1]);
-
-                PrepareGame(false);
-                // remove extra piece instances if pawn promotions occured
-                teamPiecesArray[0].ClearPromotedPieces();
-                teamPiecesArray[1].ClearPromotedPieces();
+                EndGame(teamTurn);
             }
             else
             {
@@ -188,6 +223,23 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
 
+    public void EndGame(EChessTeam _winner)
+    {
+        scores[(int)_winner]++;
+        if (OnScoreUpdated != null)
+            OnScoreUpdated(scores[0], scores[1]);
+        requestManager.RequestWin(_winner);
+        isGameEnded = true;
+    }
+    public void Surrender()
+    {
+        requestManager.RequestSurrender();
+    }
+    public void QuitGame()
+    {
+        requestManager.RequestDisconnection();
+        SceneSwapper.ChangeScene("MainMenu");
+    }
     // used to instantiate newly promoted queen
     private void AddQueenAtPos(int pos)
     {
@@ -200,7 +252,7 @@ public partial class ChessGameManager : MonoBehaviour
 
     public bool IsPlayerTurn()
     {
-        return teamTurn == EChessTeam.White;
+        return teamTurn == playerTeam;
     }
 
     public BoardSquare GetSquare(int pos)
@@ -271,7 +323,7 @@ public partial class ChessGameManager : MonoBehaviour
     void Update()
     {
         // human player always plays white
-        if (teamTurn == EChessTeam.White)
+        if (IsPlayerTurn())
             UpdatePlayerTurn();
         // AI plays black
         else if (isAIEnabled)
@@ -344,7 +396,7 @@ public partial class ChessGameManager : MonoBehaviour
         }
     }
 
-    void UpdatePieces()
+    public void UpdatePieces()
     {
         teamPiecesArray[0].Hide();
         teamPiecesArray[1].Hide();
@@ -381,6 +433,8 @@ public partial class ChessGameManager : MonoBehaviour
 
     void UpdatePlayerTurn()
     {
+        if (!IsPlayerTurn() || isGameEnded)
+            return;
         if (Input.GetMouseButton(0))
         {
             if (grabbed)
@@ -404,6 +458,9 @@ public partial class ChessGameManager : MonoBehaviour
                 Move move = new Move();
                 move.from = startPos;
                 move.to = destPos;
+
+                //Here we send the request to network
+                requestManager.RequestMove(move);
 
                 PlayTurn(move);
 
