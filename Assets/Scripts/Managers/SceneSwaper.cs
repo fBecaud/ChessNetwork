@@ -12,6 +12,7 @@ namespace Managers
         private void Start()
         {
             instance = this;
+            Application.runInBackground = true;
         }
 
         [SerializeField] private GameObject serverPrefab;
@@ -29,7 +30,6 @@ namespace Managers
             Client,
             None
         }
-
 
         public RequestManager GetRequestManager()
         {
