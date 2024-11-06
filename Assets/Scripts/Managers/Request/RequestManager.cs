@@ -37,6 +37,7 @@ public abstract class RequestManager : MonoBehaviour
     {
         Connection,
         RoleAttribution,
+        NickNameAttribution,
         Surrender,
         Play,
         PlayPrevious,
@@ -172,6 +173,8 @@ public abstract class RequestManager : MonoBehaviour
         return "None";
     }
     public abstract bool HandleRoleAttribution(byte[] _data, Client _client);
+    //public abstract bool HandleNickNameAttribution(byte[] _data, Client _client);
+
 
     //Set Team client side
     private void SetTeam(PlayerType _pType)
@@ -300,7 +303,7 @@ public abstract class RequestManager : MonoBehaviour
             GUIManager.Instance.DisplayWinner(TeamToString(team));
         else if (team == ChessGameManager.EChessTeam.Black)
             GUIManager.Instance.DisplayWinner(TeamToString(team));
-        print("Player " + TeamToString(team) + " asks for Surrender");
+        print("Player " + TeamToString(team) + " has won");
         return true;
     }
 

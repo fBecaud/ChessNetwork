@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
+using System.Collections;
 
 /*
  * This singleton manages the whole chess game
@@ -225,8 +226,13 @@ public partial class ChessGameManager : MonoBehaviour
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
         requestManager.RequestWin(_winner);
+        WaitForRestart(3f);
     }
-
+    IEnumerator WaitForRestart(float _duration)
+    {
+        yield return new WaitForSeconds(_duration);
+        PrepareGame(false);
+    }
     // used to instantiate newly promoted queen
     private void AddQueenAtPos(int pos)
     {
