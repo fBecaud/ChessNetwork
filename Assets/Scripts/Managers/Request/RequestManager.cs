@@ -306,7 +306,9 @@ public abstract class RequestManager : MonoBehaviour
             winner = ChessGameManager.EChessTeam.White;
         else
             return false;
-        RequestWin(winner);
+        byte[] winbyte = new byte[1];
+        winbyte[0] = (byte)winner;
+        HandleWin(winbyte);
         print("Player " + TeamToString(team) + " asks for Surrender");
         return true;
     }
