@@ -193,6 +193,7 @@ public partial class ChessGameManager : MonoBehaviour
             if (teamPiecesArray[1] != null)
                 teamPiecesArray[1].ClearPromotedPieces();
         }
+        UpdatePieces();
     }
 
     public void PlayTurn(Move move)
@@ -310,7 +311,6 @@ public partial class ChessGameManager : MonoBehaviour
             OnPlayerTurn(teamTurn == EChessTeam.White);
         if (OnScoreUpdated != null)
             OnScoreUpdated(scores[0], scores[1]);
-        UpdatePieces();
     }
 
     void Update()

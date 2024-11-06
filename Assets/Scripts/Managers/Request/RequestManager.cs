@@ -321,10 +321,10 @@ public abstract class RequestManager : MonoBehaviour
         //If spectator asks to win, nothing happens
         if (team == ChessGameManager.EChessTeam.None)
             return false;
-        else if (team == ChessGameManager.EChessTeam.White)
-            GUIManager.Instance.DisplayWinner(TeamToString(team));
-        else if (team == ChessGameManager.EChessTeam.Black)
-            GUIManager.Instance.DisplayWinner(TeamToString(team));
+        else if (team == TypeToTeam(other.playerType))
+            GUIManager.Instance.DisplayWinner(other.nickName);
+        else if (team == TypeToTeam(self.playerType))
+            GUIManager.Instance.DisplayWinner(self.nickName);
         print("Player " + TeamToString(team) + " has won");
         IsGameStarted = false;
         return true;
