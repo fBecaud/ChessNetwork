@@ -337,6 +337,9 @@ publish/
 # in these scripts will be unencrypted
 PublishScripts/
 
+#TODELETE #TOFIX : for now Settings is empty, but if not, remove this line
+/ProjectSettings/Packages/com.unity.services.core
+
 # Microsoft Azure Build Output
 csx/
 *.build.csdef
@@ -530,4 +533,3 @@ FodyWeavers.xsd
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/unity,rider,visualstudio
-/ProjectSettings/Packages/com.unity.services.core
