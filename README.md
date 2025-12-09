@@ -1,4 +1,4 @@
-# TP Online Chess   
+# Online Chess Exercise
 
 ## Objectives    
 
